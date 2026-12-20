@@ -240,7 +240,11 @@ const mp=e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*cv.wi
 cv.onmousedown=e=>{mp(e);if(e.button==0)mouse.d=1};onmouseup=()=>mouse.d=0;cv.onmousemove=mp;cv.oncontextmenu=e=>e.preventDefault();
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window,joy={x:0,y:0},jy=$('jy'),jk=$('jk'),ab=$('ab');
 function aim(){if(TOUCH){let n=null,bd=1e9;mons.forEach(m=>{const q=Math.hypot(m.x-P.x,m.y-P.y);if(q<bd){bd=q;n=m}});if(n){mouse.x=n.x;mouse.y=n.y;return Math.atan2(n.y-P.y,n.x-P.x)}return P.ang}return Math.atan2(mouse.y-P.y,mouse.x-P.x)}
-if(TOUCH){jy.classList.remove('hidden');ab.classList.remove('hidden');$('mSkill1').classList.remove('hidden');$('mSkill2').classList.remove('hidden');$('k0').style.display='none';$('k1').style.display='none')}
+if(TOUCH){
+  // 모바일 조작 UI 요소가 있을 때만 접근
+  ['jy','ab','mSkill1','mSkill2'].forEach(id=>$(id)?.classList.remove('hidden'));
+  ['k0','k1'].forEach(id=>{const el=$(id);if(el)el.style.display='none'});
+}
 function jm(e){const r=jy.getBoundingClientRect(),m=r.width/2;let dx=e.clientX-r.left-m,dy=e.clientY-r.top-m;const l=Math.hypot(dx,dy)||1;joy.x=l>14?dx/l:0;joy.y=l>14?dy/l:0;if(l>m){dx*=m/l;dy*=m/l}jk.style.left=m-28+dx+"px";jk.style.top=m-28+dy+"px"}
 jy.onpointerdown=e=>{jy.setPointerCapture(e.pointerId);jm(e)};jy.onpointermove=e=>{if(jy.hasPointerCapture(e.pointerId))jm(e)};
 jy.onpointerup=jy.onpointercancel=()=>{joy.x=joy.y=0;jk.style.left=jk.style.top="36px"};
