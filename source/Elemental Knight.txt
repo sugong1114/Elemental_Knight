@@ -59,6 +59,7 @@ main>section{min-width:0}
  #side #equipment{flex:1;max-height:none!important;min-height:0}
  #toggleSide{display:inline-flex}
 }
+@media(pointer:coarse){#jy,#ab{display:block}}
 @media(max-width:640px){
  header{padding:8px 10px!important}
  header>div:first-child>div{font-size:17px!important}
@@ -282,7 +283,7 @@ async function persist(showMessage=true){
 async function loadUser(u){
  if(!u)return;if(loadedUid===u.id&&user?.id===u.id)return;
  stopBattle(false);user=u;loadedUid=u.id;profile=u.user_metadata||{};state=cleanSave(profile.elemental_knight_save);
- $('auth').classList.add('hidden');$('game').classList.remove('hidden');if(window.innerWidth>760)$('side').classList.remove('hidden');else $('side').classList.add('hidden');$('toggleSide').classList.remove('hidden');$('logout').classList.remove('hidden');
+ $('auth').classList.add('hidden');$('game').classList.remove('hidden');if(window.innerWidth>900)$('side').classList.remove('hidden');else $('side').classList.add('hidden');$('toggleSide').classList.remove('hidden');$('logout').classList.remove('hidden');
  $('who').textContent=profile.username||u.email?.split('@')[0]||'기사';canvas=$('arena');ctx=canvas.getContext('2d');resizeCanvas();render();setStatus('계정 동기화 완료','#86efac');toast('Fusion Chess 계정으로 로그인했어.');
 }
 function showLoggedOut(){
@@ -564,7 +565,7 @@ function bindControls(){
   joyKnob.style.left=(rect.width/2+dx-joyKnob.offsetWidth/2)+'px';
   joyKnob.style.top=(rect.height/2+dy-joyKnob.offsetHeight/2)+'px';
  };
- const resetJoy=()=>{joyPointer=null;joy={x:0,y:0};joyKnob.style.left='39px';joyKnob.style.top='39px';};
+ const resetJoy=()=>{joyPointer=null;joy={x:0,y:0};const rect=joyPad.getBoundingClientRect();joyKnob.style.left=((rect.width-joyKnob.offsetWidth)/2)+'px';joyKnob.style.top=((rect.height-joyKnob.offsetHeight)/2)+'px';};
  joyPad.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joyPad.setPointerCapture(e.pointerId);moveJoy(e);});
  joyPad.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e);});
  joyPad.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer)resetJoy();});
