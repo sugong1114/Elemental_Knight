@@ -35,7 +35,7 @@
     <div class="stat"><label>기사 레벨</label><b id="level" class="gold">Lv.1</b></div>
     <div class="stat"><label>체력</label><b id="hpStat">100</b></div>
     <div class="stat"><label>공격력</label><b id="atkStat">5</b></div>
-    <div class="stat"><label>방어력</label><b id="defStat">5</b></div>
+    <div class="stat"><label>장비 단계</label><b id="defStat">1단계</b></div>
    </div>
    <div class="mt-3 flex justify-between text-xs muted"><span>경험치</span><span id="expText">0 / 81</span></div><div class="bar mt-1"><i id="expBar"></i></div>
    <div class="mt-3 flex flex-wrap items-center justify-between gap-2"><span id="setName" class="tierPill">초보자 세트</span><span class="text-xs muted" id="record">처치 0 · 최고 웨이브 0</span></div>
@@ -54,7 +54,7 @@
   </div>
   <div class="panel">
    <div class="flex flex-wrap justify-between items-center gap-2 mb-3"><b class="sectionTitle !mb-0">사냥터 선택</b><span class="text-xs muted">레벨이 오른 만큼 높은 사냥터가 열려.</span></div>
-   <div class="grid grid-cols-[1fr_auto] gap-2"><select id="huntLevel" class="levelPick"></select><button id="save" class="bg-slate-700 rounded-lg px-4 text-xs font-bold">지금 저장</button></div>
+   <div class="grid sm:grid-cols-[1fr_1fr_auto] gap-2"><select id="huntLevel" class="levelPick"></select><select id="huntElement" class="levelPick"><option value="L">✨ 빛의 신전 순찰</option><option value="W">💧 푸른 호수 토벌</option><option value="F">🔥 화산 협곡 탐험</option></select><button id="save" class="bg-slate-700 rounded-lg px-4 text-xs font-bold">지금 저장</button></div>
    <p id="huntHint" class="hint mt-2">5번째 웨이브마다 보스가 등장해.</p>
   </div>
   <div class="panel">
@@ -84,7 +84,9 @@ const SB_KEY='sb_publishable_jCHRnmns9HBnu2U9FlEKIg_eCrKVmt9';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const loginEmail=id=>id.trim().toLowerCase()+'@users.fusionchess.invalid';
-const NAMES=['초보자','견습기사','강철기사','은빛기사','황금기사','왕실기사','마력기사','빙룡기사','마왕기사','천신기사','섬광기사','천공기사','심연기사','빙하용기사','흑염마왕'];
+const SET_NAMES=['초보자','견습기사','강철기사','은빛기사','황금기사','왕실기사','마력기사','빙룡기사','마왕기사','천신기사','섬광기사','천공기사','심연기사','빙하용기사','흑염마왕'];
+const ARMOR_NAMES=['초보자의 갑옷','견습기사 갑옷','강철기사 갑옷','은빛기사 갑옷','황금기사 갑옷','왕실기사 갑옷','마력기사 갑옷','빙룡기사 갑옷','마왕기사 갑옷','천신기사 갑옷','섬광기사 갑옷','천공기사 갑옷','심연기사 갑옷','빙하용기사 갑옷','흑염마왕 갑옷'];
+const SWORD_NAMES=['낡은 철검','견습자의 검','강철검','은빛검','황금검','왕의 검','마력검','빙결검','마왕검','천상의 성검','섬광검','천공검','심연검','빙하용검','흑염마왕검'];
 const ARMOR=[5,10,17,26,38,52,70,95,130,190,750,1000,1300,1700,2200];
 const SWORD=[5,10,18,28,40,55,75,100,140,200,600,800,1100,1500,2000];
 const REGIONS=['초원','숲','동굴','사막','설산','화산','늪지','폐허 성','마계','천상계'];
@@ -102,15 +104,15 @@ const SKILL2=[
  ['☀️','광휘의 강림','주변 800%',18],['🌪️','천공의 폭풍','주변 900%',20],['🕳️','심연의 포식','적을 끌어당겨 1100%',22],['🧊','절대영도','전체 빙결 + 1300%',24],['☠️','마왕의 종말','모든 적에게 2000% + 화상',28]
 ];
 const COST_A=[
- {L:0,W:0,F:0,Q:0},{L:12,W:8,F:8,Q:0},{L:28,W:20,F:20,Q:1},{L:52,W:36,F:36,Q:2},{L:84,W:60,F:60,Q:3},{L:130,W:96,F:96,Q:4},{L:190,W:144,F:144,Q:5},{L:270,W:210,F:210,Q:6},{L:380,W:300,F:300,Q:7},{L:560,W:440,F:440,Q:8},
+ {L:0,W:0,F:0,Q:0},{L:12,W:8,F:8,Q:0},{L:28,W:20,F:20,Q:1},{L:52,W:36,F:36,Q:2},{L:134,W:96,F:96,Q:3},{L:286,W:211,F:211,Q:5},{L:570,W:432,F:432,Q:6},{L:1080,W:840,F:840,Q:8},{L:1900,W:1500,F:1500,Q:9},{L:3640,W:2860,F:2860,Q:11},
  {L:4900,W:3860,F:3860,Q:12},{L:6600,W:5200,F:5200,Q:14},{L:8900,W:7000,F:7000,Q:15},{L:12000,W:9400,F:9400,Q:17},{L:16000,W:12700,F:12700,Q:18}
 ];
 const COST_S=[
- {L:0,W:0,F:0,Q:0},{L:8,W:8,F:12,Q:0},{L:20,W:20,F:28,Q:1},{L:36,W:36,F:48,Q:2},{L:60,W:60,F:76,Q:3},{L:96,W:96,F:120,Q:4},{L:140,W:140,F:176,Q:5},{L:200,W:210,F:240,Q:6},{L:290,W:290,F:360,Q:7},{L:420,W:420,F:520,Q:8},
+ {L:0,W:0,F:0,Q:0},{L:8,W:8,F:12,Q:0},{L:20,W:20,F:28,Q:1},{L:36,W:36,F:48,Q:2},{L:96,W:96,F:122,Q:3},{L:211,W:211,F:264,Q:5},{L:420,W:420,F:528,Q:6},{L:800,W:800,F:960,Q:8},{L:1450,W:1450,F:1800,Q:9},{L:2730,W:2730,F:3380,Q:11},
  {L:3700,W:3700,F:4600,Q:12},{L:5000,W:5000,F:6200,Q:14},{L:6700,W:6700,F:8300,Q:15},{L:9000,W:9000,F:11200,Q:17},{L:12000,W:12000,F:15000,Q:18}
 ];
 const DEFAULTS=()=>({level:1,exp:0,shards:{L:0,W:0,F:0,Q:0},armor:1,sword:1,ownedA:[1],ownedS:[1],kills:0,bestWave:0});
-let user=null,profile=null,state=DEFAULTS(),mode='armor',running=false,last=0,raf=0,keys={},joy={x:0,y:0},mouse={x:0,y:0,down:false},touchPointers=new Map(),player={},enemies=[],shots=[],enemyShots=[],particles=[],floats=[],wave=0,huntLevel=1,zone=0,waveTimer=0,attackClock=0,skillCD=[0,0],buffs={},goldBless=0,canvas=null,ctx=null,saveTimer=null,saving=false,saveAgain=false,authBusy=false,loadedUid=null,lastAutoSave=0;
+let user=null,profile=null,state=DEFAULTS(),mode='armor',running=false,last=0,raf=0,keys={},joy={x:0,y:0},mouse={x:0,y:0,down:false},touchPointers=new Map(),player={},enemies=[],shots=[],enemyShots=[],particles=[],floats=[],wave=0,huntLevel=1,zone=0,huntElement='L',bossHunt=false,waveTimer=0,attackClock=0,skillCD=[0,0],buffs={},goldBless=-1,goldBlessNext=0,canvas=null,ctx=null,saveTimer=null,saving=false,saveAgain=false,authBusy=false,loadedUid=null,lastAutoSave=0;
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function cleanSave(s){
  const d=DEFAULTS();if(!s||typeof s!=='object')return d;
@@ -126,24 +128,26 @@ function cleanSave(s){
 }
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2400)}
 function currentTier(){return Math.max(0,Math.min(14,Math.min(state.armor,state.sword)-1))}
-function maxHp(){return 90+ARMOR[state.armor-1]*2+Math.max(0,state.level-1)*4}
-function atk(){return SWORD[state.sword-1]+Math.max(0,state.level-1)*.7}
+function maxHp(){return ARMOR[state.armor-1]}
+function atk(){return SWORD[state.sword-1]}
+function battleAtk(){return atk()*(buffs.attack?1+buffs.attack.value:1)}
 function defense(){return ARMOR[state.armor-1]}
-function xpNeed(){return Math.round(60+state.level*20+state.level*state.level*1.2)}
+function xpNeed(){const L=state.level;return Math.round(L<40?L*L*3+L*40:(L*L*12+L*50)*(1+(L-40)/12))}
 function interpolate(arr,x){const i=Math.floor(x),t=x-i;return arr[i]+((arr[Math.min(arr.length-1,i+1)]-arr[i])*t)}
 function monsterPower(lv,arr){return interpolate(arr,Math.min(14,(lv-1)/6.6))}
 function regionFor(lv){return Math.min(9,Math.floor((lv-1)/10))}
 function setStatus(t,color){$('saveStatus').textContent=t;$('saveStatus').style.color=color||'#86efac'}
 function updateHuntOptions(){
  const s=$('huntLevel'),old=Math.min(Number(s.value)||huntLevel,state.level);s.innerHTML='';
- for(let lv=1;lv<=state.level;lv++){const o=document.createElement('option');o.value=String(lv);o.textContent=ZONE_EMOJI[regionFor(lv)]+' '+REGIONS[regionFor(lv)]+' · Lv.'+lv;s.appendChild(o)}
- huntLevel=old;s.value=String(huntLevel);zone=regionFor(huntLevel);$('areaName').textContent=REGIONS[zone]+' · Lv.'+huntLevel;$('huntHint').textContent='5번째 웨이브마다 보스가 출현해. 최고 웨이브 기록: '+state.bestWave;
+ for(let lv=1;lv<=state.level;lv++){const o=document.createElement('option');o.value=String(lv);o.textContent=ZONE_EMOJI[regionFor(lv)]+' '+REGIONS[regionFor(lv)]+' · Lv.'+lv+(lv%10===0?' · 보스 토벌전':'');s.appendChild(o)}
+ huntLevel=old;s.value=String(huntLevel);zone=regionFor(huntLevel);bossHunt=huntLevel%10===0;updateHuntLabel();$('huntHint').textContent='10, 20, 30… 레벨은 보스 토벌전이야. 매 5번째 웨이브에도 보스가 출현해. 최고 웨이브 기록: '+state.bestWave;
 }
+function updateHuntLabel(){const q={L:'빛의 신전 순찰',W:'푸른 호수 토벌',F:'화산 협곡 탐험'};if($('areaName'))$('areaName').textContent=q[huntElement]+' · '+REGIONS[zone]+' · Lv.'+huntLevel+(bossHunt?' · 보스 토벌전':'');}
 function render(){
- $('level').textContent='Lv.'+state.level;$('hpStat').textContent=Math.round(maxHp());$('atkStat').textContent=Math.round(atk());$('defStat').textContent=defense();
+ $('level').textContent='Lv.'+state.level;$('hpStat').textContent=Math.round(maxHp());$('atkStat').textContent=Math.round(atk());$('defStat').textContent=(currentTier()+1)+'단계';
  $('expText').textContent=state.exp.toLocaleString('ko-KR')+' / '+xpNeed().toLocaleString('ko-KR');$('expBar').style.width=Math.min(100,state.exp/xpNeed()*100)+'%';
  $('record').textContent='처치 '+state.kills.toLocaleString('ko-KR')+' · 최고 웨이브 '+state.bestWave;
- $('setName').textContent=NAMES[currentTier()]+' 세트'+(state.armor===state.sword?' ✓':' · 혼합 장비: 낮은 단계 적용');
+ $('setName').textContent=SET_NAMES[currentTier()]+' 세트'+(state.armor===state.sword?' ✓':' · 혼합 장비: 낮은 단계 적용');
  $('equippedTier').textContent=(currentTier()+1)+'단계 스킬';
  $('shards').innerHTML=['L','W','F','Q'].map(k=>'<div class="shard"><span style="color:'+ELEM[k].color+'">'+ELEM[k].icon+' '+ELEM[k].name+'</span><b class="block text-lg mt-1">'+state.shards[k].toLocaleString('ko-KR')+'</b></div>').join('');
  updateHuntOptions();renderShop();renderSkills();updateHud();
@@ -155,16 +159,16 @@ function renderSkills(){
  $('skill2').disabled=t===1;
 }
 function renderShop(){
- const owned=mode==='armor'?state.ownedA:state.ownedS,eq=mode==='armor'?state.armor:state.sword,costs=mode==='armor'?COST_A:COST_S,values=mode==='armor'?ARMOR:SWORD;
+ const owned=mode==='armor'?state.ownedA:state.ownedS,eq=mode==='armor'?state.armor:state.sword,costs=mode==='armor'?COST_A:COST_S,values=mode==='armor'?ARMOR:SWORD,names=mode==='armor'?ARMOR_NAMES:SWORD_NAMES;
  $('armorTab').classList.toggle('active',mode==='armor');$('swordTab').classList.toggle('active',mode==='sword');
- $('equipment').innerHTML=NAMES.map((n,i)=>{
+ $('equipment').innerHTML=names.map((n,i)=>{
   const lv=i+1,c=costs[i],has=owned.includes(lv),can=Object.keys(c).every(k=>state.shards[k]>=c[k]),statText=(mode==='armor'?'체력 ':'공격력 ')+values[i];
   const price=has?'보유 중':Object.keys(c).filter(k=>c[k]>0).map(k=>ELEM[k].icon+c[k].toLocaleString('ko-KR')).join('  ');
   return '<div class="equip"><div class="equipPreview">'+(mode==='armor'?'🛡️':'⚔️')+'</div><div class="flex-1 min-w-0"><b class="text-sm">'+n+(mode==='armor'?' 갑옷':' 검')+'</b><div class="meta">'+statText+' · '+price+'</div></div><button data-lv="'+lv+'" class="equipAction rounded-lg px-3 py-2 text-xs font-black '+(has?'bg-slate-600 text-white':'bg-amber-400 text-slate-950')+'" '+(!has&&!can?'disabled':'')+'>'+(has?(eq===lv?'장착 중':'장착'):'제작')+'</button></div>';
  }).join('');
  document.querySelectorAll('.equipAction').forEach(b=>b.addEventListener('click',()=>equip(Number(b.dataset.lv))));
 }
-function renderShopAfterAction(){renderShop();renderSkills();$('hpStat').textContent=Math.round(maxHp());$('atkStat').textContent=Math.round(atk());$('defStat').textContent=defense();$('setName').textContent=NAMES[currentTier()]+' 세트'+(state.armor===state.sword?' ✓':' · 혼합 장비: 낮은 단계 적용');$('equippedTier').textContent=(currentTier()+1)+'단계 스킬';updateHud()}
+function renderShopAfterAction(){renderShop();renderSkills();$('hpStat').textContent=Math.round(maxHp());$('atkStat').textContent=Math.round(atk());$('defStat').textContent=(currentTier()+1)+'단계';$('setName').textContent=SET_NAMES[currentTier()]+' 세트'+(state.armor===state.sword?' ✓':' · 혼합 장비: 낮은 단계 적용');$('equippedTier').textContent=(currentTier()+1)+'단계 스킬';updateHud()}
 function markDirty(){if(!user)return;setStatus('저장 대기','#facc15');clearTimeout(saveTimer);saveTimer=setTimeout(()=>persist(false),1000)}
 async function persist(showMessage=true){
  if(!user)return false;if(saving){saveAgain=true;return false;}saving=true;clearTimeout(saveTimer);setStatus('저장 중…','#facc15');
@@ -222,22 +226,22 @@ function resizeCanvas(){
 function startBattle(){
  if(running)return;
  if(!canvas||!ctx)resizeCanvas();
- huntLevel=Math.min(state.level,Math.max(1,Number($('huntLevel').value)||1));zone=regionFor(huntLevel);$('areaName').textContent=REGIONS[zone]+' · Lv.'+huntLevel;
+ huntLevel=Math.min(state.level,Math.max(1,Number($('huntLevel').value)||1));zone=regionFor(huntLevel);bossHunt=huntLevel%10===0;huntElement=$('huntElement').value||'L';updateHuntLabel();
  const w=canvas.clientWidth,h=canvas.clientHeight;player={x:w/2,y:h/2,hp:maxHp(),attackClock:0};skillCD=[0,0];buffs={};enemies=[];shots=[];enemyShots=[];particles=[];floats=[];wave=0;goldBless=0;running=true;waveTimer=0;nextWave();
  $('start').textContent='전투 진행 중';$('battleTitle').textContent='전투 중';$('leave').disabled=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function spawnEnemy(type,boss){
  const w=canvas.clientWidth,h=canvas.clientHeight,side=Math.floor(Math.random()*4);let x=0,y=0;
  if(side===0){x=Math.random()*w;y=-15;}else if(side===1){x=w+15;y=Math.random()*h;}else if(side===2){x=Math.random()*w;y=h+15;}else{x=-15;y=Math.random()*h;}
- const power=monsterPower(huntLevel,ARMOR),hpBase=Math.round(monsterPower(huntLevel,SWORD)*(huntLevel<10?8:12)*(1+Math.max(0,wave-1)*.12));
+ const hpBase=Math.round(monsterPower(huntLevel,SWORD)*(huntLevel<10?8:12));
  const hp=Math.max(10,hpBase*(boss?8:1));
- enemies.push({x,y,type:type||['W','F','L'][Math.floor(Math.random()*3)],hp,max:hp,boss:!!boss,dead:false,freeze:0,slow:0,burn:0,burnDps:0,attackClock:1+Math.random(),knockX:0,knockY:0,level:huntLevel,flash:0});
+ enemies.push({x,y,type:type||huntElement,hp,max:hp,boss:!!boss,dead:false,freeze:0,slow:0,burn:0,burnDps:0,attackClock:1+Math.random(),knockX:0,knockY:0,level:huntLevel,flash:0});
 }
 function nextWave(){
- if(!running)return;wave++;const boss=wave%5===0,n=boss?1:Math.min(8,2+Math.floor(wave*.8));
+ if(!running)return;wave++;const boss=(bossHunt&&wave===1)||wave%5===0,n=boss?1:Math.min(8,3+Math.floor(wave*.8));
  $('wave').textContent='WAVE '+wave+(boss?' · BOSS':'');$('battleTitle').textContent=boss?'👑 보스 웨이브!':'⚔️ '+REGIONS[zone]+' 사냥 중';if(boss)$('battleTitle').classList.add('bossText');else $('battleTitle').classList.remove('bossText');
  for(let i=0;i<n;i++)spawnEnemy(null,boss);
- player.hp=Math.min(maxHp(),player.hp+Math.max(1,maxHp()*.12));waveTimer=0;updateHud();
+ player.hp=Math.min(maxHp(),player.hp+maxHp()*.3);waveTimer=0;updateHud();
 }
 function queueWave(){
  if(!running||waveTimer>0)return;waveTimer=1.15; $('battleTitle').textContent='웨이브 완료! 다음 적이 다가오고 있어…';
@@ -248,9 +252,9 @@ function clearWave(){
  nextWave();
 }
 function grantReward(m){
- const mult=(m.boss?5:1)*(goldBless>0?2:1),amount=Math.max(1,Math.floor(huntLevel*mult));
+ const blessed=goldBless===wave,mult=(m.boss?5:1)*(blessed?2:1),amount=Math.max(1,Math.floor(huntLevel*mult));
  state.shards[m.type]+=amount;addFloat(m.x,m.y-26,ELEM[m.type].icon+' +'+amount,ELEM[m.type].color);
- const quartzChance=(m.boss?.24:.035)+(goldBless>0?.1:0);
+ const quartzChance=m.boss?.25:(blessed?.1:.05);
  if(Math.random()<quartzChance){state.shards.Q++;addFloat(m.x,m.y-48,'💎 +1','#67e8f9');}
  const xp=Math.max(3,Math.floor((6+huntLevel*3)*(m.boss?5:1)));gainXp(xp);
  state.kills++;$('record').textContent='처치 '+state.kills.toLocaleString('ko-KR')+' · 최고 웨이브 '+state.bestWave;
@@ -272,7 +276,7 @@ function killEnemy(m){
  if(!enemies.length)queueWave();
 }
 function circleDamage(x,y,r,mult,opt={}){
- enemies.slice().forEach(m=>{if(Math.hypot(m.x-x,m.y-y)<=r+(m.boss?24:16))hitEnemy(m,atk()*mult,opt);});
+ enemies.slice().forEach(m=>{if(Math.hypot(m.x-x,m.y-y)<=r+(m.boss?24:16))hitEnemy(m,battleAtk()*mult,opt);});
  burst(x,y,opt.color||'#fef08a',30,220);
 }
 function coneDamage(angle,range,width,mult,opt={}){
@@ -293,27 +297,27 @@ function targetPoint(){
 function isTouchMode(){return window.matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);}
 function fireProjectile(mult,opt={}){
  const a=aimDirection(),speed=opt.speed||610;
- shots.push({x:player.x+a.x*18,y:player.y+a.y*18,vx:a.x*speed,vy:a.y*speed,damage:atk()*mult,life:opt.life||1.35,r:opt.radius||10,color:opt.color||'#fff1a8',burn:opt.burn||0,freeze:opt.freeze||0,slow:opt.slow||0,hits:[]});
+ shots.push({x:player.x+a.x*18,y:player.y+a.y*18,vx:a.x*speed,vy:a.y*speed,damage:battleAtk()*mult,life:opt.life||1.35,r:opt.radius||10,color:opt.color||'#fff1a8',burn:opt.burn||0,freeze:opt.freeze||0,slow:opt.slow||0,hits:[]});
  burst(player.x+a.x*20,player.y+a.y*20,opt.color||'#fff1a8',8,100);
 }
 function dash(distance,mult,color){
  const a=aimDirection(),sx=player.x,sy=player.y,tx=Math.max(22,Math.min(canvas.clientWidth-22,sx+a.x*distance)),ty=Math.max(22,Math.min(canvas.clientHeight-22,sy+a.y*distance));
- enemies.slice().forEach(m=>{const vx=tx-sx,vy=ty-sy,len2=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((m.x-sx)*vx+(m.y-sy)*vy)/len2)),px=sx+vx*u,py=sy+vy*u;if(Math.hypot(m.x-px,m.y-py)<48)hitEnemy(m,atk()*mult,{color:color,knock:170});});
+ enemies.slice().forEach(m=>{const vx=tx-sx,vy=ty-sy,len2=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((m.x-sx)*vx+(m.y-sy)*vy)/len2)),px=sx+vx*u,py=sy+vy*u;if(Math.hypot(m.x-px,m.y-py)<48)hitEnemy(m,battleAtk()*mult,{color:color,knock:170});});
  player.x=tx;player.y=ty;burst(tx,ty,color,26,230);
 }
 function useSkill(which){
  if(!running)return;const t=currentTier(),row=(which===0?SKILL1:SKILL2)[t],cd=row[3];
  if(which===1&&t===1){toast('수호자의 의지는 HP 30% 이하일 때 자동 발동해.');return;}
  if(skillCD[which]>0){toast('스킬 재사용 대기 중이야.');return;}
- skillCD[which]=cd;const A=atk(),a=aimDirection(),p=targetPoint();
+ skillCD[which]=cd;const A=battleAtk(),a=aimDirection(),p=targetPoint();
  if(which===0){
   switch(t){
    case 0:coneDamage(Math.atan2(a.y,a.x),115,1.25,1.5,{color:'#fde68a'});break;
-   case 1:buffs.reduce={time:3,value:.3};toast('🛡️ 피해 감소 30%');break;
+   case 1:buffs.shield={time:3,value:.3};toast('🛡️ 피해 감소 30%');break;
    case 2:coneDamage(Math.atan2(a.y,a.x),135,1.1,2,{color:'#cbd5e1',knock:260});break;
    case 3:fireProjectile(2.5,{color:'#c4b5fd'});break;
    case 4:circleDamage(player.x,player.y,155,3,{color:'#facc15'});break;
-   case 5:buffs.attack={time:8,value:.5};buffs.defense={time:8,value:.3};toast('👑 왕의 명령: 공격과 방어 상승');break;
+   case 5:buffs.attack={time:8,value:.5};buffs.defense={time:8,value:30};toast('👑 왕의 명령: 공격과 방어 상승');break;
    case 6:circleDamage(player.x,player.y,165,3.5,{color:'#c084fc'});break;
    case 7:coneDamage(Math.atan2(a.y,a.x),270,.7,2,{color:'#7dd3fc',freeze:2});break;
    case 8:fireProjectile(5,{color:'#fb7185',burn:3,radius:15});break;
@@ -330,7 +334,7 @@ function useSkill(which){
    case 1:return;
    case 2:dash(185,1.8,'#cbd5e1');break;
    case 3:{const m=nearestEnemy();if(!m){skillCD[1]=0;toast('이동할 적이 없어.');return;}const dx=m.x-player.x,dy=m.y-player.y,d=Math.hypot(dx,dy)||1;player.x=Math.max(20,Math.min(canvas.clientWidth-20,m.x+dx/d*48));player.y=Math.max(20,Math.min(canvas.clientHeight-20,m.y+dy/d*48));circleDamage(m.x,m.y,76,2.2,{color:'#c4b5fd'});break;}
-   case 4:goldBless=2;toast('💰 다음 2웨이브 보상 2배!');break;
+   case 4:if(wave<goldBlessNext){skillCD[1]=0;toast('다음 웨이브 이후 다시 사용할 수 있어.');return;}goldBless=wave;goldBlessNext=wave+2;toast('💰 이번 웨이브 보상 2배!');break;
    case 5:buffs.block={time:5,value:1};toast('👑 다음 공격 1회 무효');break;
    case 6:{let total=0;enemies.slice().forEach(m=>{if(Math.hypot(m.x-player.x,m.y-player.y)<150){const d=A*1.5;total+=d;hitEnemy(m,d,{color:'#d8b4fe'});}});player.hp=Math.min(maxHp(),player.hp+total*.2);burst(player.x,player.y,'#d8b4fe',25,170);break;}
    case 7:circleDamage(player.x,player.y,185,2.5,{color:'#7dd3fc',slow:3});break;
@@ -347,15 +351,14 @@ function useSkill(which){
 }
 function basicAttack(){
  if(!running||!enemies.length||player.attackClock>0)return;
- player.attackClock=.42;const a=aimDirection(),angle=Math.atan2(a.y,a.x);coneDamage(angle,92,1.15,1,{color:'#fde68a'});
+ player.attackClock=.4;const a=aimDirection(),angle=Math.atan2(a.y,a.x);coneDamage(angle,75,1,1,{color:'#fde68a'});
 }
 function damagePlayer(raw){
  if(!running||player.hp<=0)return;
  if(buffs.inv){addFloat(player.x,player.y-34,'무적','#fde68a');return;}
  if(buffs.block){delete buffs.block;addFloat(player.x,player.y-34,'막았다!','#fde68a');return;}
- let reduction=defense()/(defense()+100);if(buffs.reduce)reduction=Math.min(.85,reduction+buffs.reduce.value);if(buffs.defense)reduction=Math.min(.9,reduction+buffs.defense.value);
- if(currentTier()===1&&player.hp<=maxHp()*.3)reduction=Math.min(.9,reduction+.5);
- const d=Math.max(1,Math.round(raw*(1-reduction)));player.hp-=d;addFloat(player.x,player.y-36,'-'+d,'#f87171');
+ let amount=raw*100/(100+(buffs.defense?buffs.defense.value:0));if(buffs.shield)amount*=.7;if(currentTier()===1&&player.hp<=maxHp()*.3)amount*=.5;
+ const d=Math.max(1,Math.round(amount));player.hp-=d;addFloat(player.x,player.y-36,'-'+d,'#f87171');
  if(player.hp<=0){player.hp=0;stopBattle(true);toast('쓰러졌어. 쓰러지기 전까지 얻은 보상은 보존돼.');markDirty();}
  updateHud();
 }
@@ -365,7 +368,7 @@ function update(dt){
  skillCD=skillCD.map(v=>Math.max(0,v-dt));player.attackClock=Math.max(0,(player.attackClock||0)-dt);
  let dx=(keys.d?1:0)-(keys.a?1:0)+joy.x,dy=(keys.s?1:0)-(keys.w?1:0)+joy.y,l=Math.hypot(dx,dy);
  if(l>1){dx/=l;dy/=l;}
- const speed=210*(buffs.speed?1+buffs.speed.value:1);if(l>.05){player.x+=dx*speed*dt;player.y+=dy*speed*dt;}
+ const speed=230*(buffs.speed?1+buffs.speed.value:1);if(l>.05){player.x+=dx*speed*dt;player.y+=dy*speed*dt;}
  player.x=Math.max(18,Math.min(canvas.clientWidth-18,player.x));player.y=Math.max(18,Math.min(canvas.clientHeight-18,player.y));
  if(mouse.down&& !isTouchMode())basicAttack();
  if(isTouchMode()&&Array.from(touchPointers.values()).some(v=>v.attack))basicAttack();
@@ -374,14 +377,14 @@ function update(dt){
   if(m.dead)return;m.freeze=Math.max(0,m.freeze-dt);m.slow=Math.max(0,m.slow-dt);m.flash=Math.max(0,m.flash-dt);m.attackClock-=dt;
   m.x+=m.knockX*dt;m.y+=m.knockY*dt;m.knockX*=Math.pow(.08,dt);m.knockY*=Math.pow(.08,dt);
   if(m.freeze>0)return;
-  const ex=player.x-m.x,ey=player.y-m.y,d=Math.hypot(ex,ey)||1,slow=m.slow>0?.42:1,spd=(m.boss?34:62)*ENEMY[m.type].speed*slow;
+  const ex=player.x-m.x,ey=player.y-m.y,d=Math.hypot(ex,ey)||1,slow=m.slow>0?.42:1,spd=(m.boss?40:85)*ENEMY[m.type].speed*slow;
   if(m.type==='L'&&!m.boss){
    if(d>205){m.x+=ex/d*spd*dt;m.y+=ey/d*spd*dt;}
    else if(d<145){m.x-=ex/d*spd*.8*dt;m.y-=ey/d*spd*.8*dt;}
    if(m.attackClock<=0&&d<380){m.attackClock=2.2;const vx=ex/d,vy=ey/d;enemyShots.push({x:m.x,y:m.y,vx:vx*220,vy:vy*220,life:2.1,damage:Math.max(2,huntLevel*.75)});}
   }else{
    m.x+=ex/d*spd*dt;m.y+=ey/d*spd*dt;
-   if(d<30+(m.boss?15:0)&&m.attackClock<=0){m.attackClock=m.boss?1.15:1.45;damagePlayer(Math.max(1,monsterPower(huntLevel,ARMOR)/3*(m.boss?1.6:1)*(m.type==='F'?1.25:1)));}
+   if(d<(m.boss?52:34)&&m.attackClock<=0){m.attackClock=1;const lv=m.level,byLevel=lv>=40?100+(lv-40)*4:lv*1.2*(lv>=30?1.4+(lv-30)*.02:1),byArmor=monsterPower(lv,ARMOR)/3;damagePlayer(Math.max(byLevel,byArmor)*(m.boss?1.5:1));}
   }
  });
  shots.forEach(p=>{
@@ -420,7 +423,7 @@ function draw(){
 }
 function updateHud(){
  if(!player||player.hp===undefined)return;const hp=Math.max(0,Math.min(maxHp(),player.hp));$('hpText').textContent='HP '+Math.ceil(hp)+' / '+Math.round(maxHp());$('hpBar').style.width=(hp/maxHp()*100)+'%';$('enemyText').textContent=enemies.length?'남은 적 '+enemies.length:'적 없음';
- const active=[];if(buffs.inv)active.push('무적');if(buffs.reduce)active.push('방어');if(buffs.speed)active.push('가속');if(buffs.attack)active.push('공격 상승');if(goldBless>0)active.push('황금 축복 '+goldBless);$('buffText').textContent=active.join(' · ');
+ const active=[];if(buffs.inv)active.push('무적');if(buffs.shield)active.push('방어');if(buffs.speed)active.push('가속');if(buffs.attack)active.push('공격 상승');if(goldBless===wave)active.push('황금 축복');$('buffText').textContent=active.join(' · ');
 }
 function updateSkillButtons(){
  const t=currentTier();for(let k=0;k<2;k++){const b=$('skill'+(k+1)),r=(k===0?SKILL1:SKILL2)[t],cd=skillCD[k]||0;b.disabled=!running||cd>0||(k===1&&t===1);const name=$(k===0?'skill1Name':'skill2Name'),info=$(k===0?'skill1Info':'skill2Info');name.textContent=r[0]+' '+r[1];info.textContent=cd>0?'재사용 대기 '+cd.toFixed(1)+'초':r[2]+(r[3]?' · '+r[3]+'초':'');}
@@ -457,7 +460,8 @@ $('start').addEventListener('click',startBattle);$('leave').addEventListener('cl
 $('skill1').addEventListener('click',()=>useSkill(0));$('skill2').addEventListener('click',()=>useSkill(1));
 $('save').addEventListener('click',()=>persist(true));
 $('armorTab').addEventListener('click',()=>{mode='armor';renderShop();});$('swordTab').addEventListener('click',()=>{mode='sword';renderShop();});
-$('huntLevel').addEventListener('change',()=>{huntLevel=Math.min(state.level,Number($('huntLevel').value)||1);zone=regionFor(huntLevel);$('areaName').textContent=REGIONS[zone]+' · Lv.'+huntLevel;});
+$('huntLevel').addEventListener('change',()=>{huntLevel=Math.min(state.level,Number($('huntLevel').value)||1);zone=regionFor(huntLevel);bossHunt=huntLevel%10===0;updateHuntLabel();});
+$('huntElement').addEventListener('change',()=>{huntElement=$('huntElement').value||'L';updateHuntLabel();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&user)persist(false);});
 window.addEventListener('pagehide',()=>{if(user){clearTimeout(saveTimer);persist(false);}});
 async function init(){
