@@ -173,7 +173,7 @@ main>section{min-width:0}
    <button id="skill1" class="skill"><b id="skill1Name">🥊 힘껏 휘두르기</b><small id="skill1Info">전방 150% · 재사용 3초</small></button>
    <button id="skill2" class="skill"><b id="skill2Name">💨 빠른 발걸음</b><small id="skill2Info">이동 속도 +30%</small></button>
   </div>
-  <p class="battle-hint">PC: WASD 이동 · 마우스 조준 · Space 공격 · Q 1번 스킬 · E 2번 스킬. 모바일: 왼쪽 조이스틱으로 이동하고 오른쪽 공격 버튼으로 공격합니다.</p>
+  <p class="battle-hint">PC: WASD/방향키 이동 · 마우스 방향 클릭/누르기 공격 · Space 자동 조준 및 연속 공격 · Q/E 스킬. 모바일: 왼쪽 조이스틱 이동 · 오른쪽 공격 버튼.</p>
  </div>
 </div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -330,7 +330,7 @@ function startBattle(){
  $('bm').classList.remove('hidden');$('bm').classList.add('flex');$('bm').setAttribute('aria-hidden','false');
  resizeCanvas();
  huntLevel=Math.min(state.level,Math.max(1,Number($('huntLevel').value)||1));zone=regionFor(huntLevel);bossHunt=huntLevel%10===0;huntElement=$('huntElement').value||'L';updateHuntLabel();
- const w=Math.max(320,canvas.clientWidth),h=Math.max(240,canvas.clientHeight);player={x:w/2,y:h/2,hp:maxHp(),attackClock:0};skillCD=[0,0];buffs={};enemies=[];shots=[];enemyShots=[];particles=[];floats=[];wave=0;goldBless=-1;goldBlessNext=0;running=true;waveTimer=0;joy={x:0,y:0};touchPointers.clear();nextWave();
+ const w=Math.max(320,canvas.clientWidth),h=Math.max(240,canvas.clientHeight);keys={};mouse.down=false;player={x:w/2,y:h/2,hp:maxHp(),attackClock:0};skillCD=[0,0];buffs={};enemies=[];shots=[];enemyShots=[];particles=[];floats=[];wave=0;goldBless=-1;goldBlessNext=0;running=true;waveTimer=0;joy={x:0,y:0};touchPointers.clear();nextWave();
  $('start').textContent='전투 진행 중';$('start').disabled=true;$('battleTitle').textContent='전투 중';$('leave').disabled=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function spawnEnemy(type,boss){
@@ -387,7 +387,13 @@ function coneDamage(angle,range,width,mult,opt={}){
  burst(player.x+Math.cos(angle)*range*.55,player.y+Math.sin(angle)*range*.55,opt.color||'#fef08a',18,190);
 }
 function aimDirection(){
- if(isTouchMode()){const m=nearestEnemy();if(m){const d=Math.hypot(m.x-player.x,m.y-player.y)||1;return{x:(m.x-player.x)/d,y:(m.y-player.y)/d};}if(Math.hypot(joy.x,joy.y)>.1)return{x:joy.x,y:joy.y};return{x:1,y:0};}
+ // Space를 누르는 동안 가장 가까운 적을 자동으로 조준합니다.
+ if(keys.space||isTouchMode()){
+  const m=nearestEnemy();
+  if(m){const d=Math.hypot(m.x-player.x,m.y-player.y)||1;return{x:(m.x-player.x)/d,y:(m.y-player.y)/d};}
+  if(isTouchMode()&&Math.hypot(joy.x,joy.y)>.1)return{x:joy.x,y:joy.y};
+  if(isTouchMode())return{x:1,y:0};
+ }
  const dx=mouse.x-player.x,dy=mouse.y-player.y,d=Math.hypot(dx,dy)||1;return{x:dx/d,y:dy/d};
 }
 function nearestEnemy(){
@@ -469,7 +475,8 @@ function update(dt){
  if(!running)return;
  for(const k of Object.keys(buffs)){buffs[k].time-=dt;if(buffs[k].time<=0)delete buffs[k];}
  skillCD=skillCD.map(v=>Math.max(0,v-dt));player.attackClock=Math.max(0,(player.attackClock||0)-dt);
- let dx=(keys.d?1:0)-(keys.a?1:0)+joy.x,dy=(keys.s?1:0)-(keys.w?1:0)+joy.y,l=Math.hypot(dx,dy);
+ let dx=((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0)+joy.x;
+ let dy=((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0)+joy.y,l=Math.hypot(dx,dy);
  if(l>1){dx/=l;dy/=l;}
  const speed=230*(buffs.speed?1+buffs.speed.value:1);if(l>.05){player.x+=dx*speed*dt;player.y+=dy*speed*dt;}
  player.x=Math.max(18,Math.min(canvas.clientWidth-18,player.x));player.y=Math.max(18,Math.min(canvas.clientHeight-18,player.y));
@@ -544,10 +551,13 @@ function bindControls(){
  const joyPad=$('jy'),joyKnob=$('jk'),attackButton=$('ab');
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  canvas.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch')return;
+  if(e.pointerType==='touch'||e.button!==0)return;
+  e.preventDefault();
   const rect=canvas.getBoundingClientRect();
   mouse.x=e.clientX-rect.left;mouse.y=e.clientY-rect.top;
-  mouse.down=e.button===0;if(e.button===0)basicAttack();
+  mouse.down=true;
+  if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
+  basicAttack();
  });
  canvas.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch')return;
@@ -575,10 +585,18 @@ function bindControls(){
  const releaseAttack=e=>{touchPointers.delete(e.pointerId);};
  attackButton.addEventListener('pointerup',releaseAttack);attackButton.addEventListener('pointercancel',releaseAttack);attackButton.addEventListener('lostpointercapture',releaseAttack);
 
+ const keyboardCode=e=>{
+  if(e.code==='Space')return 'space';
+  if(e.code&&e.code.startsWith('Key'))return e.code.slice(3).toLowerCase();
+  if(e.code&&e.code.startsWith('Digit'))return e.code.slice(5);
+  return String(e.key||'').toLowerCase();
+ };
+ const movementKeys=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
  window.addEventListener('keydown',e=>{
   if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
-  const k=e.key.toLowerCase(),code=k===' '?'space':k;
-  if(running&&(code==='space'||code==='q'||code==='e'))e.preventDefault();
+  const code=keyboardCode(e);
+  if(running&&(code==='space'||movementKeys.includes(code)))e.preventDefault();
+  if(movementKeys.includes(code)){keys[code]=true;return;}
   if(code==='space'){keys.space=true;return;}
   if(e.repeat)return;
   if(code==='q')useSkill(0);
@@ -587,7 +605,7 @@ function bindControls(){
   else if(code==='2')useSkill(1);
   else if(code==='escape'&&running)stopBattle(true);
  });
- window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k===' '?'space':k]=false;});
+ window.addEventListener('keyup',e=>{const code=keyboardCode(e);keys[code]=false;});
  window.addEventListener('blur',()=>{keys={};joy={x:0,y:0};mouse.down=false;touchPointers.clear();resetJoy();});
  window.addEventListener('resize',()=>{if(running){resizeCanvas();draw();}});
 }
