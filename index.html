@@ -131,7 +131,6 @@ function currentTier(){return Math.max(0,Math.min(14,Math.min(state.armor,state.
 function maxHp(){return ARMOR[state.armor-1]}
 function atk(){return SWORD[state.sword-1]}
 function battleAtk(){return atk()*(buffs.attack?1+buffs.attack.value:1)}
-function defense(){return ARMOR[state.armor-1]}
 function xpNeed(){const L=state.level;return Math.round(L<40?L*L*3+L*40:(L*L*12+L*50)*(1+(L-40)/12))}
 function interpolate(arr,x){const i=Math.floor(x),t=x-i;return arr[i]+((arr[Math.min(arr.length-1,i+1)]-arr[i])*t)}
 function monsterPower(lv,arr){return interpolate(arr,Math.min(14,(lv-1)/6.6))}
@@ -164,7 +163,7 @@ function renderShop(){
  $('equipment').innerHTML=names.map((n,i)=>{
   const lv=i+1,c=costs[i],has=owned.includes(lv),can=Object.keys(c).every(k=>state.shards[k]>=c[k]),statText=(mode==='armor'?'체력 ':'공격력 ')+values[i];
   const price=has?'보유 중':Object.keys(c).filter(k=>c[k]>0).map(k=>ELEM[k].icon+c[k].toLocaleString('ko-KR')).join('  ');
-  return '<div class="equip"><div class="equipPreview">'+(mode==='armor'?'🛡️':'⚔️')+'</div><div class="flex-1 min-w-0"><b class="text-sm">'+n+(mode==='armor'?' 갑옷':' 검')+'</b><div class="meta">'+statText+' · '+price+'</div></div><button data-lv="'+lv+'" class="equipAction rounded-lg px-3 py-2 text-xs font-black '+(has?'bg-slate-600 text-white':'bg-amber-400 text-slate-950')+'" '+(!has&&!can?'disabled':'')+'>'+(has?(eq===lv?'장착 중':'장착'):'제작')+'</button></div>';
+  return '<div class="equip"><div class="equipPreview">'+(mode==='armor'?'🛡️':'⚔️')+'</div><div class="flex-1 min-w-0"><b class="text-sm">'+n+'</b><div class="meta">'+statText+' · '+price+'</div></div><button data-lv="'+lv+'" class="equipAction rounded-lg px-3 py-2 text-xs font-black '+(has?'bg-slate-600 text-white':'bg-amber-400 text-slate-950')+'" '+(!has&&!can?'disabled':'')+'>'+(has?(eq===lv?'장착 중':'장착'):'제작')+'</button></div>';
  }).join('');
  document.querySelectorAll('.equipAction').forEach(b=>b.addEventListener('click',()=>equip(Number(b.dataset.lv))));
 }
