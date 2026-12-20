@@ -227,7 +227,7 @@ function startBattle(){
  if(running)return;
  if(!canvas||!ctx)resizeCanvas();
  huntLevel=Math.min(state.level,Math.max(1,Number($('huntLevel').value)||1));zone=regionFor(huntLevel);bossHunt=huntLevel%10===0;huntElement=$('huntElement').value||'L';updateHuntLabel();
- const w=canvas.clientWidth,h=canvas.clientHeight;player={x:w/2,y:h/2,hp:maxHp(),attackClock:0};skillCD=[0,0];buffs={};enemies=[];shots=[];enemyShots=[];particles=[];floats=[];wave=0;goldBless=0;running=true;waveTimer=0;nextWave();
+ const w=canvas.clientWidth,h=canvas.clientHeight;player={x:w/2,y:h/2,hp:maxHp(),attackClock:0};skillCD=[0,0];buffs={};enemies=[];shots=[];enemyShots=[];particles=[];floats=[];wave=0;goldBless=-1;goldBlessNext=0;running=true;waveTimer=0;nextWave();
  $('start').textContent='전투 진행 중';$('battleTitle').textContent='전투 중';$('leave').disabled=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function spawnEnemy(type,boss){
@@ -248,7 +248,7 @@ function queueWave(){
  if(wave>state.bestWave){state.bestWave=wave;$('record').textContent='처치 '+state.kills+' · 최고 웨이브 '+state.bestWave;markDirty();}
 }
 function clearWave(){
- if(!running)return;waveTimer=0;if(goldBless>0){goldBless--;toast('💰 황금의 축복 효과가 남아 있어. ('+goldBless+'웨이브)');}
+ if(!running)return;waveTimer=0;if(goldBless===wave){toast('💰 황금의 축복 효과가 끝났어.');goldBless=-1;}
  nextWave();
 }
 function grantReward(m){
@@ -280,7 +280,7 @@ function circleDamage(x,y,r,mult,opt={}){
  burst(x,y,opt.color||'#fef08a',30,220);
 }
 function coneDamage(angle,range,width,mult,opt={}){
- enemies.slice().forEach(m=>{const dx=m.x-player.x,dy=m.y-player.y,d=Math.hypot(dx,dy);if(d>range+(m.boss?20:15))return;let diff=Math.atan2(dy,dx)-angle;while(diff>Math.PI)diff-=Math.PI*2;while(diff< -Math.PI)diff+=Math.PI*2;if(Math.abs(diff)<=width/2)hitEnemy(m,atk()*mult,opt);});
+ enemies.slice().forEach(m=>{const dx=m.x-player.x,dy=m.y-player.y,d=Math.hypot(dx,dy);if(d>range+(m.boss?20:15))return;let diff=Math.atan2(dy,dx)-angle;while(diff>Math.PI)diff-=Math.PI*2;while(diff< -Math.PI)diff+=Math.PI*2;if(Math.abs(diff)<=width/2)hitEnemy(m,battleAtk()*mult,opt);});
  burst(player.x+Math.cos(angle)*range*.55,player.y+Math.sin(angle)*range*.55,opt.color||'#fef08a',18,190);
 }
 function aimDirection(){
