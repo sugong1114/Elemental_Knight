@@ -45,8 +45,8 @@ img.px{image-rendering:auto;object-fit:contain}
   b.addEventListener('click',()=>{
    const m=document.getElementById('authMessage');
    if(m)m.textContent='로그인 버튼 확인됨 · 로그인 기능 확인 중...';
-   if(typeof window.login!=='function'){show('로그인 코드가 실행되지 않았어. 페이지 스크립트 오류를 확인해야 해.');return;}
-   try{window.login()}catch(e){show('로그인 실행 오류: '+(e?.message||String(e)));}
+   if(typeof login!=='function'){show('로그인 함수가 선언되지 않았어. 메인 스크립트가 실행되지 않았을 수 있어.');return;}
+   try{login()}catch(e){show('로그인 실행 오류: '+(e?.message||String(e)));}
   });
  });
 })();
