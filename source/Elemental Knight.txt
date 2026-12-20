@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-*{box-sizing:border-box}html{background:#07111f}body{margin:0;background:radial-gradient(ellipse at top,#152b43 0,#07111f 55%);color:#e5edf7;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}button,input,select{font:inherit}button{touch-action:manipulation;cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}.hidden{display:none!important}.muted{color:#9fb0c5}.gold{color:#facc15}.panel{background:linear-gradient(145deg,#142238,#0e1a2b);border:1px solid #314760;border-radius:16px;padding:14px;box-shadow:0 8px 24px #0002}.bar{height:9px;background:#26364b;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#7dd3fc);transition:width .15s}.skill{min-height:68px;text-align:left;padding:9px;border:1px solid #59617b;background:linear-gradient(145deg,#302f68,#1c2444);border-radius:12px}.skill small{display:block;color:#c4c7e8;font-size:11px;margin-top:3px}.skill:disabled{filter:grayscale(.7)}.tab{border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;background:#26364b}.tab.active{background:#047857;color:#fff}.equip{border:1px solid #33465e;background:#0d1a2b;border-radius:12px;padding:10px;display:flex;gap:9px;align-items:center}.equip button{flex-shrink:0}.equip .meta{font-size:11px;color:#aab9cc;line-height:1.5}.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;max-width:90vw;background:#101d30;border:1px solid #64748b;border-radius:12px;padding:10px 16px;box-shadow:0 8px 24px #0008;font-size:13px;font-weight:700;text-align:center}.stat{background:#0b1727;border:1px solid #263b54;border-radius:12px;padding:10px}.stat label{display:block;font-size:11px;color:#91a4bb}.stat b{font-size:18px}.arenaWrap{position:relative}#arena{width:100%;height:min(58vh,560px);min-height:310px;display:block;border:1px solid #405873;border-radius:14px;background:#142b38;touch-action:none;user-select:none}.hint{font-size:11px;color:#9fb0c5;line-height:1.55}.levelPick{background:#0c1b2d;border:1px solid #30465f;color:#e5edf7;border-radius:10px;padding:9px;width:100%}.tierPill{border:1px solid #b98c3a;color:#f9d781;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}.shard{background:#0c1828;border:1px solid #2e435e;border-radius:10px;padding:9px;font-size:12px}.equipPreview{font-size:24px;width:34px;text-align:center}.sectionTitle{font-size:15px;font-weight:800;margin-bottom:10px}.bossText{color:#fda4af}.footerNote{font-size:11px;color:#7f93aa}
+*{box-sizing:border-box}html{background:#07111f}body{margin:0;background:radial-gradient(ellipse at top,#152b43 0,#07111f 55%);color:#e5edf7;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}button,input,select{font:inherit}button{touch-action:manipulation;cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}.hidden{display:none!important}.muted{color:#9fb0c5}.gold{color:#facc15}.panel{background:linear-gradient(145deg,#142238,#0e1a2b);border:1px solid #314760;border-radius:16px;padding:14px;box-shadow:0 8px 24px #0002}.bar{height:9px;background:#26364b;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#7dd3fc);transition:width .15s}.skill{min-height:68px;text-align:left;padding:9px;border:1px solid #59617b;background:linear-gradient(145deg,#302f68,#1c2444);border-radius:12px}.skill small{display:block;color:#c4c7e8;font-size:11px;margin-top:3px}.skill:disabled{filter:grayscale(.7)}.tab{border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;background:#26364b}.tab.active{background:#047857;color:#fff}.equip{border:1px solid #33465e;background:#0d1a2b;border-radius:12px;padding:10px;display:flex;gap:9px;align-items:center}.equip button{flex-shrink:0}.equip .meta{font-size:11px;color:#aab9cc;line-height:1.5}.material-costs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.material-cost{display:inline-block;padding:1px 5px;border-radius:5px;background:#12352d;color:#86efac;font-size:10px;font-weight:800}.material-cost.short{background:#451a1a;color:#fca5a5}.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;max-width:90vw;background:#101d30;border:1px solid #64748b;border-radius:12px;padding:10px 16px;box-shadow:0 8px 24px #0008;font-size:13px;font-weight:700;text-align:center}.stat{background:#0b1727;border:1px solid #263b54;border-radius:12px;padding:10px}.stat label{display:block;font-size:11px;color:#91a4bb}.stat b{font-size:18px}.arenaWrap{position:relative}#arena{width:100%;height:min(58vh,560px);min-height:310px;display:block;border:1px solid #405873;border-radius:14px;background:#142b38;touch-action:none;user-select:none}.hint{font-size:11px;color:#9fb0c5;line-height:1.55}.levelPick{background:#0c1b2d;border:1px solid #30465f;color:#e5edf7;border-radius:10px;padding:9px;width:100%}.tierPill{border:1px solid #b98c3a;color:#f9d781;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}.shard{background:#0c1828;border:1px solid #2e435e;border-radius:10px;padding:9px;font-size:12px}.equipPreview{font-size:24px;width:34px;text-align:center}.sectionTitle{font-size:15px;font-weight:800;margin-bottom:10px}.bossText{color:#fda4af}.footerNote{font-size:11px;color:#7f93aa}
 @media(max-width:640px){#arena{height:52vh;min-height:300px}.panel{padding:11px}.skill{min-height:62px}.equip{padding:8px}.equipPreview{font-size:20px;width:26px}}
 
 /* Responsive game shell: the battle canvas sizes itself to #cw. */
@@ -257,13 +257,30 @@ function renderSkills(){
  $('skill2Name').textContent=b[0]+' '+b[1];$('skill2Info').textContent=b[2]+(b[3]?' · 재사용 '+b[3]+'초':'');
  $('skill2').disabled=t===1;
 }
+function getEquipmentCost(kind,lv){
+ const table=kind==='armor'?COST_A:COST_S;
+ return Number.isInteger(lv)&&lv>=1&&lv<=table.length?table[lv-1]:null;
+}
+function getMissingCraftMaterials(kind,lv){
+ const cost=getEquipmentCost(kind,lv);
+ if(!cost)return [{key:'?',have:0,need:0,missing:0}];
+ return Object.entries(cost).filter(([key,need])=>need>0).map(([key,need])=>{
+  const have=Math.max(0,Number(state.shards[key])||0);
+  return {key,have,need,missing:Math.max(0,need-have)};
+ }).filter(item=>item.missing>0);
+}
 function renderShop(){
- const owned=mode==='armor'?state.ownedA:state.ownedS,eq=mode==='armor'?state.armor:state.sword,costs=mode==='armor'?COST_A:COST_S,values=mode==='armor'?ARMOR:SWORD,names=mode==='armor'?ARMOR_NAMES:SWORD_NAMES;
+ const owned=mode==='armor'?state.ownedA:state.ownedS,eq=mode==='armor'?state.armor:state.sword,values=mode==='armor'?ARMOR:SWORD,names=mode==='armor'?ARMOR_NAMES:SWORD_NAMES;
  $('armorTab').classList.toggle('active',mode==='armor');$('swordTab').classList.toggle('active',mode==='sword');
  $('equipment').innerHTML=names.map((n,i)=>{
-  const lv=i+1,c=costs[i],has=owned.includes(lv),can=Object.keys(c).every(k=>state.shards[k]>=c[k]),statText=(mode==='armor'?'체력 ':'공격력 ')+values[i];
-  const price=has?'보유 중':Object.keys(c).filter(k=>c[k]>0).map(k=>ELEM[k].icon+c[k].toLocaleString('ko-KR')).join('  ');
-  return '<div class="equip"><div class="equipPreview">'+(mode==='armor'?'🛡️':'⚔️')+'</div><div class="flex-1 min-w-0"><b class="text-sm">'+n+'</b><div class="meta">'+statText+' · '+price+'</div></div><button data-lv="'+lv+'" class="equipAction rounded-lg px-3 py-2 text-xs font-black '+(has?'bg-slate-600 text-white':'bg-amber-400 text-slate-950')+'" '+(!has&&!can?'disabled':'')+'>'+(has?(eq===lv?'장착 중':'장착'):'제작')+'</button></div>';
+  const lv=i+1,c=getEquipmentCost(mode,lv),has=owned.includes(lv),missing=getMissingCraftMaterials(mode,lv),can=!!c&&missing.length===0,statText=(mode==='armor'?'체력 ':'공격력 ')+values[i];
+  const materialHtml=Object.entries(c||{}).filter(([key,need])=>need>0).map(([key,need])=>{
+   const have=Math.max(0,Number(state.shards[key])||0),enough=have>=need;
+   return '<span class="material-cost'+(enough?'':' short')+'" title="'+ELEM[key].name+' 보유 '+have+' / 필요 '+need+'">'+ELEM[key].icon+' '+have.toLocaleString('ko-KR')+'/'+need.toLocaleString('ko-KR')+'</span>';
+  }).join('');
+  const price=has?'보유 중':Object.entries(c||{}).filter(([key,need])=>need>0).map(([key,need])=>ELEM[key].icon+need.toLocaleString('ko-KR')).join('  ')||'필요 원소 없음';
+  const detail=mode==='sword'?'<div class="material-costs">'+(materialHtml||'<span class="material-cost">필요 원소 없음</span>')+'</div>':' · '+price;
+  return '<div class="equip"><div class="equipPreview">'+(mode==='armor'?'🛡️':'⚔️')+'</div><div class="flex-1 min-w-0"><b class="text-sm">'+n+'</b><div class="meta">'+statText+(has?' · 보유 중':detail)+'</div></div><button data-lv="'+lv+'" class="equipAction rounded-lg px-3 py-2 text-xs font-black '+(has?'bg-slate-600 text-white':'bg-amber-400 text-slate-950')+'" '+(!has&&!can?'disabled':'')+'>'+(has?(eq===lv?'장착 중':'장착'):'제작')+'</button></div>';
  }).join('');
  document.querySelectorAll('.equipAction').forEach(b=>b.addEventListener('click',()=>equip(Number(b.dataset.lv))));
 }
@@ -306,13 +323,19 @@ async function auth(action){
  finally{btn.disabled=false;authBusy=false;}
 }
 async function equip(lv){
- const own=mode==='armor'?state.ownedA:state.ownedS,prices=(mode==='armor'?COST_A:COST_S)[lv-1];
+ const kind=mode,own=kind==='armor'?state.ownedA:state.ownedS,prices=getEquipmentCost(kind,lv),names=kind==='armor'?ARMOR_NAMES:SWORD_NAMES;
+ if(!prices){toast('장비 정보를 찾을 수 없습니다.');return;}
  if(!own.includes(lv)){
-  const missing=Object.keys(prices).filter(k=>state.shards[k]<prices[k]);
-  if(missing.length){toast('조각이 부족해: '+missing.map(k=>ELEM[k].icon+' '+Math.max(0,prices[k]-state.shards[k])).join(' · '));return;}
-  Object.keys(prices).forEach(k=>state.shards[k]-=prices[k]);own.push(lv);toast(NAMES[lv-1]+' 장비 제작 완료!');
+  const missing=getMissingCraftMaterials(kind,lv);
+  if(missing.length){
+   toast('제작에 필요한 원소가 부족합니다: '+missing.map(item=>ELEM[item.key].icon+' 보유 '+item.have.toLocaleString('ko-KR')+'/'+item.need.toLocaleString('ko-KR')+' (부족 '+item.missing.toLocaleString('ko-KR')+')').join(' · '));
+   return;
+  }
+  Object.entries(prices).forEach(([key,need])=>{if(need>0)state.shards[key]-=need;});
+  own.push(lv);
+  toast(names[lv-1]+' 제작이 완료되었습니다.');
  }
- if(mode==='armor')state.armor=lv;else state.sword=lv;
+ if(kind==='armor')state.armor=lv;else state.sword=lv;
  if(player&&player.hp!==undefined)player.hp=Math.min(maxHp(),player.hp);
  renderShopAfterAction();markDirty();
 }
