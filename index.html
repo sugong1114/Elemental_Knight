@@ -126,7 +126,7 @@ function cleanSave(s){
 }
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),2400)}
 function currentTier(){return Math.max(0,Math.min(14,Math.min(state.armor,state.sword)-1))}
-function maxHp(){return ARMOR[state.armor-1]+Math.max(0,state.level-1)*2}
+function maxHp(){return 90+ARMOR[state.armor-1]*2+Math.max(0,state.level-1)*4}
 function atk(){return SWORD[state.sword-1]+Math.max(0,state.level-1)*.7}
 function defense(){return ARMOR[state.armor-1]}
 function xpNeed(){return Math.round(60+state.level*20+state.level*state.level*1.2)}
@@ -428,7 +428,7 @@ function updateSkillButtons(){
 function stopBattle(save=true){
  running=false;cancelAnimationFrame(raf);clearTimeout(waveTimer);waveTimer=0;keys={};joy={x:0,y:0};touchPointers.clear();mouse.down=false;
  if($('start'))$('start').textContent='⚔️ 사냥 시작';if($('battleTitle')){$('battleTitle').textContent='전투 종료';$('battleTitle').classList.remove('bossText');}
- if(save&&user){markDirty();}if(ctx&&canvas){draw();}
+ if(save&&user){markDirty();}if(ctx&&canvas){draw();}updateSkillButtons();
 }
 function loop(now){if(!running)return;const dt=Math.min(.045,Math.max(0,(now-last)/1000));last=now;update(dt);draw();raf=requestAnimationFrame(loop);}
 function bindControls(){
