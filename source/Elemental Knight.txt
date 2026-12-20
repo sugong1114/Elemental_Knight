@@ -73,9 +73,6 @@ sb.auth.getSession().then(({data})=>{if(data.session?.user&&!authUser)applySigne
 let AC;const snd=(f,d=.1)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),v=AC.createGain();o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
 const toast=(t,c="#ffd35a")=>{const d=document.createElement('div');d.className="px-4 py-2 rounded-xl bg-slate-900/95 border border-slate-600 text-sm font-bold";d.style.color=c;d.textContent=t;$('tc').appendChild(d);setTimeout(()=>d.remove(),2600)};
 const ft=(x,y,t,c="#fff")=>fts.push({x,y,t,c,l:.9});
-function login(){const id=$('li').value.trim(),pw=$('lp').value;if(!id||!pw)return toast("아이디와 비밀번호를 입력해줘","#f88");const a=acc();
- if(a[id]){if(a[id].pw!==pw)return toast("비밀번호가 달라!","#f88");G=Object.assign(G0(),a[id].save||{})}else{a[id]={pw,save:G0()};G=G0();localStorage.setItem('ek_acc',JSON.stringify(a));toast("가입 완료! 환영해 "+id)}
- user=id;$('lg').style.display="none";tab(1);ui();snd(660)}
 function reset(){if(confirm("정말 초기화할까?")){G=G0();save();ui()}}
 function tab(n){$('v1').classList.toggle('hidden',n!=1);$('v2').classList.toggle('hidden',n!=2);
  $('t1').className="flex-1 py-2.5 rounded-xl fg text-lg "+(n==1?"bg-sky-600":"text-slate-300");$('t2').className="flex-1 py-2.5 rounded-xl fg text-lg "+(n==2?"bg-amber-600":"text-slate-300");if(n==2)shop()}
