@@ -220,13 +220,22 @@ function draw(){g.clearRect(0,0,W,H);g.save();if(B.sh>0){B.sh-=.016;g.translate(
   else if(f.k=="pl"){g.save();for(let i=-2;i<=2;i++){const gx=f.x+i*70,gr2=g.createLinearGradient(0,f.y-H,0,f.y);gr2.addColorStop(0,"#fff0");gr2.addColorStop(1,"#fffbd0");g.globalAlpha=Math.sin(Math.PI*q)*.9;g.fillStyle=gr2;g.fillRect(gx-22,f.y-H,44,H)}g.restore()}
   else if(f.k=="tw"){g.save();g.translate(f.x,f.y);g.strokeStyle="#cfe";g.lineWidth=4;g.globalAlpha=1-q*.6;for(let i=0;i<5;i++){const rr=f.r*(i+1)/5,st=tNow*9+i;g.beginPath();g.arc(0,0,rr,st,st+2.2);g.stroke()}g.restore()}});
  pr.forEach(p=>{g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.vy,p.vx));g.shadowColor=p.c;g.shadowBlur=20;g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,p.r,p.r/3,0,0,7);g.fill();g.restore()});
- if(!P.dead){g.fillStyle="#0004";g.beginPath();g.ellipse(P.x,P.y+22,18,7,0,0,7);g.fill();
-  if(P.tier>=10){const th=TC[P.tier-10],pu=.5+.5*Math.sin(tNow*4),rg=g.createRadialGradient(P.x,P.y+10,5,P.x,P.y+10,62+8*pu);rg.addColorStop(0,th+"77");rg.addColorStop(1,th+"00");g.fillStyle=rg;g.beginPath();g.arc(P.x,P.y+10,72,0,7);g.fill();
-   for(let i=0;i<5;i++){const a=tNow*2+i*1.2566,r=42+6*Math.sin(tNow*3+i);g.fillStyle=th;g.globalAlpha=.85;g.beginPath();g.arc(P.x+Math.cos(a)*r,P.y+12+Math.sin(a)*r*.5,3,0,7);g.fill()}g.globalAlpha=1}
+ if(!P.dead){
+  // 기본 캐릭터 실루엣을 먼저 그려 장비 이미지 로딩 실패와 관계없이 주인공이 보이게 함
+  g.fillStyle="#0006";g.beginPath();g.ellipse(P.x,P.y+23,19,7,0,0,7);g.fill();
+  g.save();g.translate(P.x,P.y);
+  g.fillStyle="#2563eb";g.strokeStyle="#dbeafe";g.lineWidth=2;
+  g.beginPath();g.roundRect(-12,0,24,23,6);g.fill();g.stroke();
+  g.fillStyle="#f2c9a0";g.beginPath();g.arc(0,-10,10,0,7);g.fill();g.stroke();
+  g.fillStyle="#1e293b";g.fillRect(-8,-13,4,3);g.fillRect(4,-13,4,3);
+  g.restore();
+  if(P.tier>=10&&TC[P.tier-10]){const th=TC[P.tier-10],pu=.5+.5*Math.sin(tNow*4),rg=g.createRadialGradient(P.x,P.y+10,5,P.x,P.y+10,62+8*pu);rg.addColorStop(0,th+"77");rg.addColorStop(1,th+"00");g.fillStyle=rg;g.beginPath();g.arc(P.x,P.y+10,72,0,7);g.fill();for(let i=0;i<5;i++){const a=tNow*2+i*1.2566,r=42+6*Math.sin(tNow*3+i);g.fillStyle=th;g.globalAlpha=.85;g.beginPath();g.arc(P.x+Math.cos(a)*r,P.y+12+Math.sin(a)*r*.5,3,0,7);g.fill()}g.globalAlpha=1}
   if(P.b.shield||P.b.block||P.b.inv||P.b.spd||P.b.atk||P.b.def||B.gw==B.wave){g.strokeStyle=P.b.inv?"#ff8":P.b.atk?"#f84":P.b.spd?"#6f6":B.gw==B.wave?"#fd0":"#8cf";g.lineWidth=3;g.beginPath();g.arc(P.x,P.y,32,0,7);g.stroke()}
   const sa=P.sw>0?P.ang+(P.sw/.25-.5)*2.2:P.ang,sx=P.x+Math.cos(sa)*30,sy=P.y+Math.sin(sa)*30;
-  g.save();g.translate(sx,sy);g.rotate(sa+Math.PI/2);const s=SW[G.eS-1];if(G.eS>=11){g.shadowColor=TC[G.eS-11];g.shadowBlur=18}if(s.width){const q=Math.min(36/s.width,72/s.height),w=s.width*q,h=s.height*q;g.drawImage(s,-w/2,-h+20,w,h)};g.restore();if(P.sw>0&&P.tier>=10){g.strokeStyle=TC[P.tier-10];g.lineWidth=6;g.globalAlpha=Math.min(1,P.sw/.25)*.8;g.beginPath();g.arc(P.x,P.y,48,P.ang-1.1,sa);g.stroke();g.globalAlpha=1}
-  g.fillStyle="#345";g.fillRect(P.x-11,P.y+4,22,18);const h=HM[G.eA-1];if(h.width){const S=G.eA>=11?82:58,q=Math.min(S/h.width,S/h.height);g.drawImage(h,P.x-h.width*q/2,P.y+20-h.height*q,h.width*q,h.height*q)}}
+  const s=SW[G.eS-1];if(s&&s.width&&s.height){g.save();g.translate(sx,sy);g.rotate(sa+Math.PI/2);if(G.eS>=11&&TC[G.eS-11]){g.shadowColor=TC[G.eS-11];g.shadowBlur=18}const q=Math.min(36/s.width,72/s.height),w=s.width*q,h=s.height*q;g.drawImage(s,-w/2,-h+20,w,h);g.restore()}
+  if(P.sw>0&&P.tier>=10){g.strokeStyle=TC[P.tier-10];g.lineWidth=6;g.globalAlpha=Math.min(1,P.sw/.25)*.8;g.beginPath();g.arc(P.x,P.y,48,P.ang-1.1,sa);g.stroke();g.globalAlpha=1}
+  const h=HM[G.eA-1];if(h&&h.width&&h.height){const S=G.eA>=11?82:58,q=Math.min(S/h.width,S/h.height);g.drawImage(h,P.x-h.width*q/2,P.y+10-h.height*q,h.width*q,h.height*q)}
+ }
  g.globalCompositeOperation="lighter";pts.forEach(p=>{g.globalAlpha=Math.max(0,p.l/p.T);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()});g.globalCompositeOperation="source-over";g.globalAlpha=1;
  fts.forEach(f=>{g.fillStyle=f.c;g.font="bold 15px sans-serif";g.strokeStyle="#000";g.lineWidth=3;g.strokeText(f.t,f.x,f.y);g.fillText(f.t,f.x,f.y)});g.restore()}
 function bui(){$('bw').textContent=`WAVE ${B.wave} · Lv.${B.rl} ${E[B.el][1]} · 처치 ${B.kills}`;$('bh').style.width=P.hp/maxHp()*100+"%";$('bt').textContent=`HP ${Math.ceil(P.hp)}/${maxHp()}`;
