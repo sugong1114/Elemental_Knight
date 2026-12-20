@@ -316,21 +316,28 @@ async function equip(lv){
  if(player&&player.hp!==undefined)player.hp=Math.min(maxHp(),player.hp);
  renderShopAfterAction();markDirty();
 }
+function clampPlayerToArena(){
+ if(!canvas||!player||typeof player.x!=='number')return;
+ const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight),wall=22;
+ player.x=Math.max(wall,Math.min(width-wall,player.x));
+ player.y=Math.max(wall,Math.min(height-wall,player.y));
+}
 function resizeCanvas(){
  if(!canvas||!ctx)return;
  const host=$('cw'),rect=(host||canvas).getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
- const width=Math.max(320,rect.width),height=Math.max(240,rect.height);
+ // 실제 표시 영역과 캔버스 좌표계를 일치시켜 가장자리 판정이 어긋나지 않게 합니다.
+ const width=Math.max(1,rect.width),height=Math.max(1,rect.height);
  canvas.style.width='100%';canvas.style.height='100%';
  canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
  if(!player||typeof player.x!=='number')player={x:width/2,y:height/2,hp:maxHp(),attackClock:0};
- else{player.x=Math.max(18,Math.min(width-18,player.x));player.y=Math.max(18,Math.min(height-18,player.y));}
+ clampPlayerToArena();
 }
 function startBattle(){
  if(running)return;
  $('bm').classList.remove('hidden');$('bm').classList.add('flex');$('bm').setAttribute('aria-hidden','false');
  resizeCanvas();
  huntLevel=Math.min(state.level,Math.max(1,Number($('huntLevel').value)||1));zone=regionFor(huntLevel);bossHunt=huntLevel%10===0;huntElement=$('huntElement').value||'L';updateHuntLabel();
- const w=Math.max(320,canvas.clientWidth),h=Math.max(240,canvas.clientHeight);keys={};mouse.down=false;player={x:w/2,y:h/2,hp:maxHp(),attackClock:0};skillCD=[0,0];buffs={};enemies=[];shots=[];enemyShots=[];particles=[];floats=[];wave=0;goldBless=-1;goldBlessNext=0;running=true;waveTimer=0;joy={x:0,y:0};touchPointers.clear();nextWave();
+ const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);keys={};mouse.down=false;player={x:w/2,y:h/2,hp:maxHp(),attackClock:0};clampPlayerToArena();skillCD=[0,0];buffs={};enemies=[];shots=[];enemyShots=[];particles=[];floats=[];wave=0;goldBless=-1;goldBlessNext=0;running=true;waveTimer=0;joy={x:0,y:0};touchPointers.clear();nextWave();
  $('start').textContent='전투 진행 중';$('start').disabled=true;$('battleTitle').textContent='전투 중';$('leave').disabled=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function spawnEnemy(type,boss){
@@ -412,7 +419,7 @@ function fireProjectile(mult,opt={}){
 function dash(distance,mult,color){
  const a=aimDirection(),sx=player.x,sy=player.y,tx=Math.max(22,Math.min(canvas.clientWidth-22,sx+a.x*distance)),ty=Math.max(22,Math.min(canvas.clientHeight-22,sy+a.y*distance));
  enemies.slice().forEach(m=>{const vx=tx-sx,vy=ty-sy,len2=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((m.x-sx)*vx+(m.y-sy)*vy)/len2)),px=sx+vx*u,py=sy+vy*u;if(Math.hypot(m.x-px,m.y-py)<48)hitEnemy(m,battleAtk()*mult,{color:color,knock:170});});
- player.x=tx;player.y=ty;burst(tx,ty,color,26,230);
+ player.x=tx;player.y=ty;clampPlayerToArena();burst(player.x,player.y,color,26,230);
 }
 function useSkill(which){
  if(!running)return;const t=currentTier(),row=(which===0?SKILL1:SKILL2)[t],cd=row[3];
@@ -442,7 +449,7 @@ function useSkill(which){
    case 0:buffs.speed={time:3,value:.3};toast('💨 이동 속도 상승');break;
    case 1:return;
    case 2:dash(185,1.8,'#cbd5e1');break;
-   case 3:{const m=nearestEnemy();if(!m){skillCD[1]=0;toast('이동할 적이 없어.');return;}const dx=m.x-player.x,dy=m.y-player.y,d=Math.hypot(dx,dy)||1;player.x=Math.max(20,Math.min(canvas.clientWidth-20,m.x+dx/d*48));player.y=Math.max(20,Math.min(canvas.clientHeight-20,m.y+dy/d*48));circleDamage(m.x,m.y,76,2.2,{color:'#c4b5fd'});break;}
+   case 3:{const m=nearestEnemy();if(!m){skillCD[1]=0;toast('이동할 적이 없어.');return;}const dx=m.x-player.x,dy=m.y-player.y,d=Math.hypot(dx,dy)||1;player.x=m.x+dx/d*48;player.y=m.y+dy/d*48;clampPlayerToArena();circleDamage(m.x,m.y,76,2.2,{color:'#c4b5fd'});break;}
    case 4:if(wave<goldBlessNext){skillCD[1]=0;toast('다음 웨이브 이후 다시 사용할 수 있어.');return;}goldBless=wave;goldBlessNext=wave+2;toast('💰 이번 웨이브 보상 2배!');break;
    case 5:buffs.block={time:5,value:1};toast('👑 다음 공격 1회 무효');break;
    case 6:{let total=0;enemies.slice().forEach(m=>{if(Math.hypot(m.x-player.x,m.y-player.y)<150){const d=A*1.5;total+=d;hitEnemy(m,d,{color:'#d8b4fe'});}});player.hp=Math.min(maxHp(),player.hp+total*.2);burst(player.x,player.y,'#d8b4fe',25,170);break;}
@@ -479,7 +486,7 @@ function update(dt){
  let dy=((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0)+joy.y,l=Math.hypot(dx,dy);
  if(l>1){dx/=l;dy/=l;}
  const speed=230*(buffs.speed?1+buffs.speed.value:1);if(l>.05){player.x+=dx*speed*dt;player.y+=dy*speed*dt;}
- player.x=Math.max(18,Math.min(canvas.clientWidth-18,player.x));player.y=Math.max(18,Math.min(canvas.clientHeight-18,player.y));
+ clampPlayerToArena();
  if(mouse.down||keys.space)basicAttack();
  if(isTouchMode()&&Array.from(touchPointers.values()).some(v=>v.attack))basicAttack();
  enemies.slice().forEach(m=>{
