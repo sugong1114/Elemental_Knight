@@ -230,6 +230,9 @@ function draw(){g.clearRect(0,0,W,H);g.save();if(B.sh>0){B.sh-=.016;g.translate(
   else if(f.k=="tw"){g.save();g.translate(f.x,f.y);g.strokeStyle="#cfe";g.lineWidth=4;g.globalAlpha=1-q*.6;for(let i=0;i<5;i++){const rr=f.r*(i+1)/5,st=tNow*9+i;g.beginPath();g.arc(0,0,rr,st,st+2.2);g.stroke()}g.restore()}});
  pr.forEach(p=>{g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.vy,p.vx));g.shadowColor=p.c;g.shadowBlur=20;g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,p.r,p.r/3,0,0,7);g.fill();g.restore()});
  if(!P.dead){
+  // 기기 화면 크기에 맞춰 주인공과 장비를 함께 확대
+  const playerScale=Math.max(1.65,Math.min(2.35,Math.min(W,H)/360));
+  g.save();g.translate(P.x,P.y);g.scale(playerScale,playerScale);g.translate(-P.x,-P.y);
   // 기본 캐릭터 실루엣을 먼저 그려 장비 이미지 로딩 실패와 관계없이 주인공이 보이게 함
   g.fillStyle="#0006";g.beginPath();g.ellipse(P.x,P.y+23,19,7,0,0,7);g.fill();
   g.save();g.translate(P.x,P.y);
@@ -244,6 +247,7 @@ function draw(){g.clearRect(0,0,W,H);g.save();if(B.sh>0){B.sh-=.016;g.translate(
   const s=SW[G.eS-1];if(s&&s.width&&s.height){g.save();g.translate(sx,sy);g.rotate(sa+Math.PI/2);if(G.eS>=11&&TC[G.eS-11]){g.shadowColor=TC[G.eS-11];g.shadowBlur=18}const q=Math.min(36/s.width,72/s.height),w=s.width*q,h=s.height*q;g.drawImage(s,-w/2,-h+20,w,h);g.restore()}
   if(P.sw>0&&P.tier>=10){g.strokeStyle=TC[P.tier-10];g.lineWidth=6;g.globalAlpha=Math.min(1,P.sw/.25)*.8;g.beginPath();g.arc(P.x,P.y,48,P.ang-1.1,sa);g.stroke();g.globalAlpha=1}
   const h=HM[G.eA-1];if(h&&h.width&&h.height){const S=G.eA>=11?82:58,q=Math.min(S/h.width,S/h.height);g.drawImage(h,P.x-h.width*q/2,P.y+10-h.height*q,h.width*q,h.height*q)}
+  g.restore();
  }
  g.globalCompositeOperation="lighter";pts.forEach(p=>{g.globalAlpha=Math.max(0,p.l/p.T);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()});g.globalCompositeOperation="source-over";g.globalAlpha=1;
  fts.forEach(f=>{g.fillStyle=f.c;g.font="bold 15px sans-serif";g.strokeStyle="#000";g.lineWidth=3;g.strokeText(f.t,f.x,f.y);g.fillText(f.t,f.x,f.y)});g.restore()}
