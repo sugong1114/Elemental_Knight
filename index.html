@@ -240,7 +240,7 @@ function draw(){g.clearRect(0,0,W,H);g.save();if(B.sh>0){B.sh-=.016;g.translate(
  if(!P.dead){
   // 모바일에서도 주인공이 확실히 보이도록 캐릭터와 장비를 크게 확대
   const portrait=H>W;
-  const playerScale=Math.max(portrait?2.8:2.5,Math.min(portrait?3.4:3.0,Math.min(W,H)/220));
+  const playerScale=Math.max(portrait?2.15:1.95,Math.min(portrait?2.55:2.35,Math.min(W,H)/290));
   g.save();g.translate(P.x,P.y);g.scale(playerScale,playerScale);g.translate(-P.x,-P.y);
   // 기본 캐릭터 실루엣을 먼저 그려 장비 이미지 로딩 실패와 관계없이 주인공이 보이게 함
   g.fillStyle="#0006";g.beginPath();g.ellipse(P.x,P.y+23,19,7,0,0,7);g.fill();
