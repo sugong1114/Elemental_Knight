@@ -267,11 +267,23 @@ function draw(){g.clearRect(0,0,W,H);g.save();if(B.sh>0){B.sh-=.016;g.translate(
  fts.forEach(f=>{g.fillStyle=f.c;g.font="bold 15px sans-serif";g.strokeStyle="#000";g.lineWidth=3;g.strokeText(f.t,f.x,f.y);g.fillText(f.t,f.x,f.y)});g.restore()}
 function bui(){$('bw').textContent=`WAVE ${B.wave} · Lv.${B.rl} ${E[B.el][1]} · 처치 ${B.kills}`;$('bh').style.width=P.hp/maxHp()*100+"%";$('bt').textContent=`HP ${Math.ceil(P.hp)}/${maxHp()}`;
  $('br').innerHTML="획득 "+"LWFQ".split("").map(k=>E[k][0]+B.e[k]).join(" ")+(B.gw==B.wave?' <b style="color:#fd0">💰 황금의 축복 발동중!</b>':"");
- [0,1].forEach(k=>{const s=(k?S2:S1)[P.tier];$('k'+k).innerHTML=`<b>[${k+1}] ${s[1]} ${s[0]}</b><br>${s[3]}<u style="width:${s[2]?P.cd[k]/s[2]*100:0}%"></u>`})}
+ const wi=Math.max(0,Math.min(14,(Number(G.eS)||1)-1));
+ const weaponSkillIcons=[["🥊","💨"],["🛡️","🛡️"],["⚔️","💨"],["✨","🌙"],["👑","💰"],["👑","🛡️"],["🔮","🌀"],["🐉","❄️"],["😈","🔥"],["⚡","🌌"],["✨","💨"],["🌠","⚔️"],["🌑","🌀"],["🐲","❄️"],["🔥","🌋"]][wi];
+ [0,1].forEach(k=>{const s=(k?S2:S1)[P.tier],em=weaponSkillIcons[k];$('k'+k).innerHTML=`<b>[${k+1}] ${em} ${s[0]}</b><br>${s[3]}<u style="width:${s[2]?P.cd[k]/s[2]*100:0}%"></u>`;const mb=$('mSkill'+(k+1));if(mb)mb.textContent=em+" "+(k+1)})}
 function exitB(){const f=B.over?.5:1;for(const k in B.e)G.sh[k]+=Math.floor(B.e[k]*f);if(Object.values(B.e).some(v=>v))toast("보상 획득! "+"LWFQ".split("").map(k=>E[k][0]+Math.floor(B.e[k]*f)).join(" "));
  B=null;cancelAnimationFrame(raf);if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('bm').classList.remove('battle-active');$('bm').classList.add('hidden');$('bm').classList.remove('flex');ui()}
-onkeydown=e=>{if(!B)return;const k=e.key.toLowerCase();if("wasd".includes(k)&&k.length==1)keys[k]=1;if(k=="1")skill(0);if(k=="2")skill(1)};
-onkeyup=e=>{keys[e.key.toLowerCase()]=0};
+window.addEventListener("keydown",e=>{
+ if(!B)return;
+ const k=e.key.toLowerCase();
+ if(["input","textarea","select"].includes(document.activeElement?.tagName?.toLowerCase()))return;
+ if(k==="1"||k==="2"){
+  e.preventDefault();
+  if(!e.repeat)skill(k==="1"?0:1);
+  return;
+ }
+ if("wasd".includes(k)&&k.length===1){keys[k]=1;e.preventDefault()}
+});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 const mp=e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*cv.width/r.width;mouse.y=(e.clientY-r.top)*cv.height/r.height};
 cv.onmousedown=e=>{mp(e);if(e.button==0)mouse.d=1};onmouseup=()=>mouse.d=0;cv.onmousemove=mp;cv.oncontextmenu=e=>e.preventDefault();
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window,joy={x:0,y:0},jy=$('jy'),jk=$('jk'),ab=$('ab');
