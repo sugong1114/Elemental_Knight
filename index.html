@@ -23,6 +23,10 @@ img.px{image-rendering:auto;object-fit:contain}
   #bm>div:last-child{flex:0 0 auto}
  }
 }
+#bm{display:none!important}
+#bm.battle-active{display:flex!important}
+#jy,#ab,#mSkill1,#mSkill2{display:none!important}
+#bm.battle-active #jy,#bm.battle-active #ab,#bm.battle-active #mSkill1,#bm.battle-active #mSkill2{display:block!important}
 #bm:fullscreen{width:100vw;height:100vh;height:100dvh;padding:4px;box-sizing:border-box}
 </style></head><body>
 <div id="tc" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
@@ -149,7 +153,7 @@ function shop(){$('c1').className="px-3 py-1.5 rounded-lg text-sm font-bold "+(s
 function buy(t){const own=shopCat==1?G.oA:G.oS;if(!own.includes(t)){const c=cost(shopCat,t-1);for(const k in c)G.sh[k]-=c[k];own.push(t);toast("제작 완료!","#8f8");snd(880)}if(shopCat==1)G.eA=t;else G.eS=t;ui()}
 function gain(x){G.exp+=x;while(G.lvl<100&&G.exp>=need(G.lvl)){G.exp-=need(G.lvl);G.lvl++;toast("🎉 레벨업! Lv."+G.lvl+" (새 퀘스트 오픈)","#8f8");snd(990,.3)}if(G.lvl>=100)G.exp=0}
 const maxHp=()=>DEF[G.eA-1],atk=()=>ATK[G.eS-1]*(P.b.atk?P.b.atk.m:1),dfn=()=>(P.b.def?30:0);
-function startB(el,rl,boss){B={el,rl,boss,wave:0,kills:0,e:{L:0,W:0,F:0,Q:0},over:0,nx:0};$('bm').classList.remove('hidden');$('bm').classList.add('flex');
+function startB(el,rl,boss){B={el,rl,boss,wave:0,kills:0,e:{L:0,W:0,F:0,Q:0},over:0,nx:0};$('bm').classList.add('battle-active');$('bm').classList.remove('hidden');$('bm').classList.add('flex');
  // 전투 시작 버튼을 누른 순간 전체화면 전환을 요청하고, 레이아웃이 잡힌 뒤 캔버스 크기 측정
  if(TOUCH&&$('bm').requestFullscreen&&!document.fullscreenElement){$('bm').requestFullscreen().catch(()=>{});}
  const r=$('cw').getBoundingClientRect();cv.width=W=Math.max(1,Math.floor(r.width));cv.height=H=Math.max(1,Math.floor(r.height));
@@ -265,7 +269,7 @@ function bui(){$('bw').textContent=`WAVE ${B.wave} · Lv.${B.rl} ${E[B.el][1]} �
  $('br').innerHTML="획득 "+"LWFQ".split("").map(k=>E[k][0]+B.e[k]).join(" ")+(B.gw==B.wave?' <b style="color:#fd0">💰 황금의 축복 발동중!</b>':"");
  [0,1].forEach(k=>{const s=(k?S2:S1)[P.tier];$('k'+k).innerHTML=`<b>[${k+1}] ${s[1]} ${s[0]}</b><br>${s[3]}<u style="width:${s[2]?P.cd[k]/s[2]*100:0}%"></u>`})}
 function exitB(){const f=B.over?.5:1;for(const k in B.e)G.sh[k]+=Math.floor(B.e[k]*f);if(Object.values(B.e).some(v=>v))toast("보상 획득! "+"LWFQ".split("").map(k=>E[k][0]+Math.floor(B.e[k]*f)).join(" "));
- B=null;cancelAnimationFrame(raf);if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('bm').classList.add('hidden');$('bm').classList.remove('flex');ui()}
+ B=null;cancelAnimationFrame(raf);if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('bm').classList.remove('battle-active');$('bm').classList.add('hidden');$('bm').classList.remove('flex');ui()}
 onkeydown=e=>{if(!B)return;const k=e.key.toLowerCase();if("wasd".includes(k)&&k.length==1)keys[k]=1;if(k=="1")skill(0);if(k=="2")skill(1)};
 onkeyup=e=>{keys[e.key.toLowerCase()]=0};
 const mp=e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*cv.width/r.width;mouse.y=(e.clientY-r.top)*cv.height/r.height};
