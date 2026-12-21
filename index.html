@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>엘리멘탈 나이트 RPG</title>
 <meta name="claude:search" content="마을 퀘스트 게시판, 대장간, 웨이브 전투가 있는 엘리멘탈 나이트 스타일 RPG. 로그인하고 빛·물·불 조각과 석영으로 1~15단계 갑옷과 검을 만들고 WASD와 마우스로 싸운다. 만렙 100.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -9,6 +9,13 @@ body{font-family:'Noto Sans KR',sans-serif;background:radial-gradient(circle at 
 #cv{display:block;width:100%;height:100%;border-radius:1rem;background:#0f172a;cursor:crosshair}
 .sb{position:relative;overflow:hidden}.sb u{position:absolute;left:0;bottom:0;height:100%;background:#000a}
 img.px{image-rendering:auto;object-fit:contain}
+@media (max-width: 700px){
+ body{padding:0!important;padding-top:env(safe-area-inset-top)!important;min-height:100dvh;overflow-x:hidden}
+ #bm{height:100dvh;height:100svh;box-sizing:border-box;padding:4px!important;gap:4px!important}
+ #cw{width:100%;height:100%;min-height:0;overflow:hidden}
+ #cv{width:100%;height:100%;object-fit:contain}
+}
+#bm:fullscreen{width:100vw;height:100vh;height:100dvh;padding:4px;box-sizing:border-box}
 </style></head><body>
 <div id="tc" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 <div id="lg" class="fixed inset-0 z-[90] bg-slate-950/95 flex items-center justify-center p-4"><div class="bg-slate-800 border-2 border-amber-400/60 rounded-3xl p-6 max-w-sm w-full space-y-3 text-center">
@@ -134,7 +141,9 @@ function buy(t){const own=shopCat==1?G.oA:G.oS;if(!own.includes(t)){const c=cost
 function gain(x){G.exp+=x;while(G.lvl<100&&G.exp>=need(G.lvl)){G.exp-=need(G.lvl);G.lvl++;toast("🎉 레벨업! Lv."+G.lvl+" (새 퀘스트 오픈)","#8f8");snd(990,.3)}if(G.lvl>=100)G.exp=0}
 const maxHp=()=>DEF[G.eA-1],atk=()=>ATK[G.eS-1]*(P.b.atk?P.b.atk.m:1),dfn=()=>(P.b.def?30:0);
 function startB(el,rl,boss){B={el,rl,boss,wave:0,kills:0,e:{L:0,W:0,F:0,Q:0},over:0,nx:0};$('bm').classList.remove('hidden');$('bm').classList.add('flex');
- const r=$('cw').getBoundingClientRect();cv.width=W=Math.max(320,r.width);cv.height=H=Math.max(240,r.height);
+ // 전투 시작 버튼을 누른 순간 전체화면 전환을 요청하고, 레이아웃이 잡힌 뒤 캔버스 크기 측정
+ if(TOUCH&&$('bm').requestFullscreen&&!document.fullscreenElement){$('bm').requestFullscreen().catch(()=>{});}
+ const r=$('cw').getBoundingClientRect();cv.width=W=Math.max(1,Math.floor(r.width));cv.height=H=Math.max(1,Math.floor(r.height));
  P={x:W/2,y:H/2,hp:maxHp(),tier:Math.min(G.eA,G.eS)-1,cd:[0,0],b:{},sw:0,ang:0,cdA:0,dead:0};mons=[];pr=[];fxs=[];fts=[];pts=[];nextWave();
  let l=performance.now();cancelAnimationFrame(raf);(function lp(n){if(!B)return;const dt=Math.min(.05,(n-l)/1000);l=n;upd(dt);draw();bui();raf=requestAnimationFrame(lp)})(l)}
 const mref=(lv,a)=>{const f=Math.min(14,(lv-1)/6.6),i=Math.floor(f),t=f-i;return a[i]+(a[Math.min(14,i+1)]-a[i])*t};
@@ -242,7 +251,7 @@ function bui(){$('bw').textContent=`WAVE ${B.wave} · Lv.${B.rl} ${E[B.el][1]} �
  $('br').innerHTML="획득 "+"LWFQ".split("").map(k=>E[k][0]+B.e[k]).join(" ")+(B.gw==B.wave?' <b style="color:#fd0">💰 황금의 축복 발동중!</b>':"");
  [0,1].forEach(k=>{const s=(k?S2:S1)[P.tier];$('k'+k).innerHTML=`<b>[${k+1}] ${s[1]} ${s[0]}</b><br>${s[3]}<u style="width:${s[2]?P.cd[k]/s[2]*100:0}%"></u>`})}
 function exitB(){const f=B.over?.5:1;for(const k in B.e)G.sh[k]+=Math.floor(B.e[k]*f);if(Object.values(B.e).some(v=>v))toast("보상 획득! "+"LWFQ".split("").map(k=>E[k][0]+Math.floor(B.e[k]*f)).join(" "));
- B=null;cancelAnimationFrame(raf);$('bm').classList.add('hidden');$('bm').classList.remove('flex');ui()}
+ B=null;cancelAnimationFrame(raf);if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('bm').classList.add('hidden');$('bm').classList.remove('flex');ui()}
 onkeydown=e=>{if(!B)return;const k=e.key.toLowerCase();if("wasd".includes(k)&&k.length==1)keys[k]=1;if(k=="1")skill(0);if(k=="2")skill(1)};
 onkeyup=e=>{keys[e.key.toLowerCase()]=0};
 const mp=e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*cv.width/r.width;mouse.y=(e.clientY-r.top)*cv.height/r.height};
