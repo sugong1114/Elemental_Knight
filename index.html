@@ -173,7 +173,7 @@ function startB(el,rl,boss){const exitButton=$("battleExit");if(exitButton)exitB
  // 전투 시작 버튼을 누른 순간 전체화면 전환을 요청하고, 레이아웃이 잡힌 뒤 캔버스 크기 측정
  if(TOUCH&&$('bm').requestFullscreen&&!document.fullscreenElement){$('bm').requestFullscreen().catch(()=>{});}
  const r=$('cw').getBoundingClientRect();cv.width=W=Math.max(1,Math.floor(r.width));cv.height=H=Math.max(1,Math.floor(r.height));
- P={x:W/2,y:H/2,hp:maxHp(),tier:Math.min(G.eA,G.eS)-1,cd:[0,0],b:{},sw:0,ang:0,cdA:0,dead:0};mons=[];pr=[];fxs=[];fts=[];pts=[];nextWave();
+ P={x:W/2,y:H/2,hp:maxHp(),weaponTier:Math.max(0,Math.min(14,(Number(G.eS)||1)-1)),armorTier:Math.max(0,Math.min(14,(Number(G.eA)||1)-1)),cd:[0,0],b:{},sw:0,ang:0,cdA:0,dead:0};mons=[];pr=[];fxs=[];fts=[];pts=[];nextWave();
  let l=performance.now();cancelAnimationFrame(raf);(function lp(n){if(!B)return;const dt=Math.min(.05,(n-l)/1000);l=n;upd(dt);draw();bui();raf=requestAnimationFrame(lp)})(l)}
 const mref=(lv,a)=>{const f=Math.min(14,(lv-1)/6.6),i=Math.floor(f),t=f-i;return a[i]+(a[Math.min(14,i+1)]-a[i])*t};
 function nextWave(){if(B.tower){spawnTowerFloor();return}B.wave++;B.nx=0;P.hp=Math.min(maxHp(),P.hp+maxHp()*.3);const bw=(B.boss&&B.wave==1)||B.wave%5==0;$('bn').textContent=(B.wave==1?"🗺️ "+ZN[zn()]+" · ":"")+(bw?"👑 BOSS WAVE "+B.wave:"WAVE "+B.wave);setTimeout(()=>$('bn').textContent="",1500);
