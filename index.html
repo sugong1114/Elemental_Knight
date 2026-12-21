@@ -243,9 +243,9 @@ function draw(){g.clearRect(0,0,W,H);g.save();if(B.sh>0){B.sh-=.016;g.translate(
   else if(f.k=="tw"){g.save();g.translate(f.x,f.y);g.strokeStyle="#cfe";g.lineWidth=4;g.globalAlpha=1-q*.6;for(let i=0;i<5;i++){const rr=f.r*(i+1)/5,st=tNow*9+i;g.beginPath();g.arc(0,0,rr,st,st+2.2);g.stroke()}g.restore()}});
  pr.forEach(p=>{g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.vy,p.vx));g.shadowColor=p.c;g.shadowBlur=20;g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,p.r,p.r/3,0,0,7);g.fill();g.restore()});
  if(!P.dead){
-  // 모바일에서도 주인공이 확실히 보이도록 캐릭터와 장비를 크게 확대
+  // 캐릭터가 전투 화면을 과하게 차지하지 않도록 크기를 낮춤
   const portrait=H>W;
-  const playerScale=Math.max(portrait?2.15:1.95,Math.min(portrait?2.55:2.35,Math.min(W,H)/290));
+  const playerScale=Math.max(portrait?1.55:1.45,Math.min(portrait?1.8:1.7,Math.min(W,H)/380));
   g.save();g.translate(P.x,P.y);g.scale(playerScale,playerScale);g.translate(-P.x,-P.y);
   // 기본 캐릭터 실루엣을 먼저 그려 장비 이미지 로딩 실패와 관계없이 주인공이 보이게 함
   g.fillStyle="#0006";g.beginPath();g.ellipse(P.x,P.y+23,19,7,0,0,7);g.fill();
