@@ -222,14 +222,14 @@ function nextWave(){if(B.tower){spawnTowerFloor();return}B.wave++;B.nx=0;P.hp=Ma
  const n=bw?1:Math.min(8,3+Math.floor(B.wave*.8)),lv=B.rl;
  for(let i=0;i<n;i++){const s=Math.floor(Math.random()*4),x=s<2?Math.random()*W:s==2?0:W,y=s>=2?Math.random()*H:s==0?0:H,mh=Math.floor(mref(lv,ATK)*(lv<10?8:12)*(bw?8:1));
   mons.push({x,y,lv,ty:B.el,hp:mh,mh,fz:0,sl:0,bn:0,bd:0,cd:0,kx:0,ky:0,boss:bw})}}
-function kill(m){mons.splice(mons.indexOf(m),1);B.kills++;snd(300,.05);if(B.tower){const floor=B.floor,boss=floor%5===0;const amount=Math.max(1,Math.floor((floor*1.6+8)*(boss?3.5:1)));const key=["L","W","F"][Math.floor(Math.random()*3)];B.e[key]+=amount;ft(m.x,m.y-30,E[key][0]+"+"+amount,"#9ef");if(Math.random()<(floor%20===0?.45:boss?.22:.035+Math.min(.12,floor*.0008))){const q=Math.max(1,Math.floor(floor/20)+1);B.e.Q+=q;ft(m.x,m.y-50,"💎+"+q,"#8ff")}if(!mons.length&&!B.nx){B.nx=1;setTimeout(()=>{if(B&&B.tower&&!B.over)finishTowerFloor()},900)}return}const k=m.boss?5:1;
+function kill(m){mons.splice(mons.indexOf(m),1);B.kills++;snd(300,.05);if(B.tower){const floor=B.floor,boss=floor%5===0;const amount=Math.max(1,Math.floor((floor*1.6+8)*(boss?3.5:1)*(B.lootMult||1)));const key=["L","W","F"][Math.floor(Math.random()*3)];B.e[key]+=amount;ft(m.x,m.y-30,E[key][0]+"+"+amount,"#9ef");if(Math.random()<(floor%20===0?.45:boss?.22:.035+Math.min(.12,floor*.0008))){const q=Math.max(1,Math.floor((floor/20+1)*(B.lootMult||1)));B.e.Q+=q;ft(m.x,m.y-50,"💎+"+q,"#8ff")}if(!mons.length&&!B.nx){B.nx=1;setTimeout(()=>{if(B&&B.tower&&!B.over)finishTowerFloor()},900)}return}const k=m.boss?5:1;
  let n=B.rl*k;if(B.gw==B.wave)n*=2;{B.e[m.ty]+=n;ft(m.x,m.y-30,E[m.ty][0]+"+"+n,"#9ef")}
  if(Math.random()<(m.boss?.25:B.gw==B.wave?.1:.05)){B.e.Q++;ft(m.x,m.y-50,"💎+1","#8ff");toast("💎 석영 획득!","#8ff")}
  gain((6+B.rl*3)*k);if(!mons.length&&!B.nx){B.nx=1;setTimeout(()=>B&&!B.over&&nextWave(),1500)}}
 function dmgP(raw){if(P.b.inv||P.dead)return;if(P.b.block){delete P.b.block;ft(P.x,P.y-40,"무효!","#ff8");return}
  let d=raw*100/(100+dfn());if(B?.tower)d*=(P.b.towerTakenMult||1)*(B.enemyBuff?.atk||1);if(P.b.shield)d*=.7;if(P.armorTier==1&&P.hp<=maxHp()*.3)d*=.5;d=Math.max(1,Math.round(d));P.hp-=d;ft(P.x,P.y-40,"-"+d,"#f66");snd(150,.08);
  if(P.hp<=0){P.hp=0;P.dead=1;B.over=1;if(B.tower){$('bn').textContent="💀 타워 도전 실패";setTimeout(()=>{if(B&&B.tower&&B.over)showTowerDeath()},250)}else $('bn').textContent="💀 쓰러졌다… (보상 50%)"}}
-function hit(m,d,o={}){d=Math.round(d*(B?.tower?1/Math.max(1,B.enemyBuff?.def||1):1));m.hp-=d;ft(m.x,m.y-20,d,o.c||"#fff");
+function hit(m,d,o={}){d=Math.round(d*(B?.tower?1/Math.max(.15,B.enemyBuff?.def||1):1));m.hp-=d;ft(m.x,m.y-20,d,o.c||"#fff");
  if(o.kb){const a=Math.atan2(m.y-P.y,m.x-P.x);m.kx=Math.cos(a)*400;m.ky=Math.sin(a)*400}
  if(o.fz)m.fz=o.fz>1?o.fz:2;if(o.sl)m.sl=3;if(o.bn){m.bn=3;m.bd=d*.15}
  if(m.hp<=0&&mons.includes(m))kill(m)}
